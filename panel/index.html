@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DZRT</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/aj-thumb.css">
+</head>
+<body>
+<!-- Lucide icons (ISC License) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="i-file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-file-text" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></symbol>
+<symbol id="i-clipboard-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-clipboard-list" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /></symbol>
+<symbol id="i-type" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-type" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 4v16" /> <path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" /> <path d="M9 20h6" /></symbol>
+<symbol id="i-clapperboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-clapperboard" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m12.296 3.464 3.02 3.956" /> <path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z" /> <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> <path d="m6.18 5.276 3.1 3.899" /></symbol>
+<symbol id="i-settings-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-settings-2" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M14 17H5" /> <path d="M19 7h-9" /> <circle cx="17" cy="17" r="3" /> <circle cx="7" cy="7" r="3" /></symbol>
+<symbol id="i-clipboard-paste" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-clipboard-paste" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 14h8" /> <path d="M16 4h2a2 2 0 0 1 2 2v2.37" /> <path d="m17 17 3-3-3-3" /> <path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-.37" /> <rect x="8" y="2" width="8" height="4" rx="1" /></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+<symbol id="i-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="i-refresh-cw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-refresh-cw" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol>
+<symbol id="i-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-map-pin" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /></symbol>
+<symbol id="i-at-sign" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-at-sign" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="4" /> <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" /></symbol>
+<symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-link" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /> <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /> <path d="m9 15 6-6" /></symbol>
+<symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-download" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></symbol>
+<symbol id="i-folder-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-folder-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></symbol>
+<symbol id="i-file-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-file-plus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M9 15h6" /> <path d="M12 18v-6" /></symbol>
+<symbol id="i-list-restart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-list-restart" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M21 5H3" /> <path d="M7 12H3" /> <path d="M7 19H3" /> <path d="M12 18a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L11 14" /> <path d="M11 10v4h4" /></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20 6 9 17l-5-5" /></symbol>
+<symbol id="i-triangle-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-triangle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol>
+<symbol id="i-circle-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-circle-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <path d="m15 9-6 6" /> <path d="m9 9 6 6" /></symbol>
+<symbol id="i-loader-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-loader-circle" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M21 12a9 9 0 1 1-6.219-8.56" /></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol>
+<symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol>
+<symbol id="i-sticky-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-sticky-note" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z" /> <path d="M15 3v5a1 1 0 0 0 1 1h5" /></symbol>
+<symbol id="i-wand-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-wand-sparkles" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72" /> <path d="m14 7 3 3" /> <path d="M5 6v4" /> <path d="M19 14v4" /> <path d="M10 2v2" /> <path d="M7 8H3" /> <path d="M21 16h-4" /> <path d="M11 3H9" /></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-layers" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-globe" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></symbol>
+<symbol id="i-circle-check-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><svg class="lucide lucide-circle-check-big" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M21.801 10A10 10 0 1 1 17 3.335" /> <path d="m9 11 3 3L22 4" /></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+<symbol id="i-house" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-merge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6v12"/></symbol>
+<symbol id="i-crosshair" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></symbol>
+<symbol id="i-max" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/></symbol>
+<symbol id="i-min" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="m14 10 7-7"/><path d="m3 21 7-7"/></symbol>
+<symbol id="i-cl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-cr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo dz" title="DZRT"><img src="assets/dzrt-logo.svg" alt="DZRT"><svg class="ic hidden"><use id="appIcon" href="#i-clapperboard"/></svg></div>
+    <div class="titles">
+      <div class="name" id="appTitle">فيديو خام</div>
+      <div class="seq hidden"><span class="live"></span><span id="seqName">—</span></div>
+      <div class="tagline hidden" id="tagline"></div>
+    </div>
+  </div>
+  <div class="hdr-actions" style="display:flex;gap:6px"><button id="btnHome" class="icon-btn" title="الرئيسية"><svg class="ic"><use href="#i-house"/></svg></button><button id="btnNew" class="icon-btn" title="فيديو جديد"><svg class="ic"><use href="#i-rotate-ccw"/></svg></button>
+  <button id="btnGear" class="icon-btn" title="الإعدادات"><svg class="ic"><use href="#i-settings-2"/></svg></button></div>
+</header>
+
+<section id="home" class="home"></section>
+
+<section id="brkApp" class="subApp brkApp">
+  <div class="sbody">
+    <section class="stp" id="bkS1">
+      <button class="stpHead" type="button"><span class="num">1</span><b>العاجل من أسانا</b><span class="sum" id="sumB1"></span><svg class="ic chev2"><use href="#i-chevron"/></svg></button>
+      <div class="stpBody">
+        <div class="field"><label>الصق النص <em>أول سطر لينك (اختياري) · كل سطر خبر · الماكس 6</em></label>
+          <textarea id="bkText" rows="6" spellcheck="false" placeholder="https://...&#10;الجهة: الخبر"></textarea></div>
+        <div class="bkRow"><button id="bkPaste" class="btn ghost sm"><svg class="ic"><use href="#i-clipboard-paste"/></svg>لصق</button><button id="bkClear" class="btn ghost sm"><svg class="ic"><use href="#i-rotate-ccw"/></svg>جديد</button><span id="bkChips" class="bkChips"></span></div>
+        <div class="field"><label>النوع <em id="bkTypeHint"></em></label>
+          <div class="seg" id="bkType"><button data-v="plain" class="on">عادي</button><button data-v="src">بجهة</button><button data-v="bayan">بيان</button></div></div>
+        <div class="field"><label>الشكل</label>
+          <div class="seg" id="bkPic"><button data-v="1" class="on">بصورة / فيديو</button><button data-v="0">كامل من غير صورة</button></div></div>
+        <div id="bkPicRow" class="fileRow"><button id="bkPickFile" class="btn ghost sm"><svg class="ic"><use href="#i-folder-open"/></svg>ملف من الجهاز</button><span id="bkFileName" class="dimTx"></span></div>
+        <label id="bkHeadRow" class="tg"><input type="checkbox" id="bkHead"><span><b>ظبط مستوى الراس</b><em>الراس تحت خط 220 والوش فوق الكارت · الصورة تتحرك وتتمد بالـAI · الفيديو زووم</em></span></label>
+        <div id="bkExtra" class="grid2">
+          <div class="field"><label>أرشيف</label><select id="bkArchive"><option value="-1" selected>من غير (Disable)</option><option value="0">صورة أرشيفية</option><option value="1">فيديو أرشيفي</option></select></div>
+          <div class="field"><label>المصدر <em>فاضي = Disable</em></label><input id="bkSrcText" placeholder="مثلاً: منصة إكس"></div>
+          <div class="field"><label>أيقونة المصدر</label><select id="bkSrcIcon"></select></div>
+        </div>
+      </div>
+    </section>
+    <section class="stp" id="bkS2">
+      <button class="stpHead" type="button"><span class="num">2</span><b>الكروت</b><span class="sum" id="sumB2"></span><svg class="ic chev2"><use href="#i-chevron"/></svg></button>
+      <div class="stpBody"><div class="hint dim">السطور بالكشيدة زي ما هتنزل · تقدر تعدّل في أي خانة · الشريط تحت السطر = عرضه من البوكس</div><div id="bkCards"></div></div>
+    </section>
+    <section class="stp" id="bkS4">
+      <button class="stpHead" type="button"><span class="num">3</span><b>ثامبنيل العاجل</b><span class="sum" id="sumB4"></span><svg class="ic chev2"><use href="#i-chevron"/></svg></button>
+      <div class="stpBody"><div class="bkThRow"><div id="bkThPrev">لسه مفيش ثامب</div><div class="bkThR">
+        <div class="hint dim">من THUMB Break.psd بالفوتوشوب، وبيتحط أول فريم فوق كل التراكات</div>
+        <label class="tg"><input type="checkbox" id="bkThumb"><span><b>اعمله أوتوماتيك</b><em>بعد «اعمل العاجل» على طول</em></span></label>
+        <button id="bkThGo" class="btn ghost sm"><svg class="ic"><use href="#i-wand-sparkles"/></svg><span class="t">اعمل الثامب</span></button>
+        <button id="bkFrGo" class="btn ghost sm" title="حرّك الصورة وكبّرها وانت شايف الكارت وخط الراس"><svg class="ic"><use href="#i-crosshair"/></svg>ظبط الصورة</button>
+        <div id="bkThSt" class="dimTx"></div><div id="bkXDest" class="dimTx"></div><div id="bkXArm" class="hint warn hidden"></div></div></div>
+        <div id="bkFr" class="bkFr hidden"><div id="bkFrS"><img alt="" draggable="false"><i class="sz"></i><i class="hd"></i><i class="cd"></i></div>
+          <div class="bkFrR"><div class="hint dim">اسحب الصورة أو حركها بالأسهم. المهم يبقى جوا السيف زون (المستطيل)، والوش تحت الخط المتقطع وفوق الكارت. أي حتة مخططة هتتكمل بالـ Generative Fill.</div>
+            <div class="field"><label>الحجم <em id="bkFrZv">100%</em></label><input id="bkFrZ" type="range" min="40" max="300" step="1" dir="ltr"></div>
+            <div class="bkNudge"><button data-d="0,-20" class="btn ghost sm" title="فوق">↑</button><button data-d="0,20" class="btn ghost sm" title="تحت">↓</button><button data-d="20,0" class="btn ghost sm" title="يمين">→</button><button data-d="-20,0" class="btn ghost sm" title="شمال">←</button></div>
+            <div class="bkRow"><button id="bkFrReset" class="btn ghost sm"><svg class="ic"><use href="#i-rotate-ccw"/></svg>رجّع الأوتوماتيك</button><button id="bkFrApply" class="btn primary sm"><svg class="ic"><use href="#i-check"/></svg>حدّث الثامب</button></div>
+            <div id="bkFrN" class="hint dim"></div></div></div></div>
+    </section>
+    <section class="stp closed" id="bkS3">
+      <button class="stpHead" type="button"><span class="num"><svg class="ic"><use href="#i-sliders"/></svg></span><b>إعدادات العاجل</b><span class="sum"></span><svg class="ic chev2"><use href="#i-chevron"/></svg></button>
+      <div class="stpBody">
+        <div id="bkTmplHint" class="hint dim"></div>
+        <div id="bkNames"></div>
+        <button id="bkCheck" class="linkBtn"><svg class="ic"><use href="#i-refresh-cw"/></svg>دوّر على القوالب تاني</button>
+        <div class="field"><label>عرض بوكس النص <em>بالبكسل على حجم القالب · من الموجرت 720</em></label><input id="bkW" type="number" min="300" max="2000" step="10" dir="ltr"></div>
+        <label class="tg"><input type="checkbox" id="bkKash"><span><b>كشيدة</b><em>تملى السطور لعرض البوكس، نفس ستايل الخام</em></span></label>
+        <div class="field"><label>خط الراس <em>أعلى نقطة مسموحة للراس بالبكسل من فوق · 220</em></label><input id="bkHeadLine" type="number" min="0" max="1200" step="5" dir="ltr"></div>
+        <div class="field"><label>حد الوش من تحت <em>الدقن متنزلش تحت الرقم ده عشان الوش يفضل فوق الكارت · 800</em></label><input id="bkFaceBottom" type="number" min="300" max="1900" step="5" dir="ltr"></div>
+        <label class="tg"><input type="checkbox" id="bkGrow"><span><b>كبّر الخط للخبر القصير</b><em>بيكبر بس، عمره ما يصغر عن القالب</em></span></label>
+      </div>
+    </section>
+  </div>
+  <footer class="bar">
+    <details id="bkLogWrap"><summary><span id="bkStatus" class="status">جاهز</span><span id="bkBadge" class="nbadge hidden">0</span><svg class="ic chev"><use href="#i-arrow-left"/></svg></summary><div id="bkLog" class="log"></div></details>
+    <div class="nav"><button id="bkX" class="btn wide xport hidden"><svg class="ic"><use href="#i-folder-open"/></svg><span class="t">صدّر</span></button><button id="bkGo" class="btn primary wide" disabled><svg class="ic"><use href="#i-zap"/></svg><span class="t">اعمل العاجل</span></button></div>
+  </footer>
+</section>
+  <div id="stSheetBg" class="sheetBg hidden"></div>
+  <aside id="stSheet" class="sheet" aria-hidden="true">
+    <div class="sheetHead"><b>الإعدادات</b><button id="stSheetX" class="icon-btn sm" title="قفل"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="seg" id="uTabs"><button data-t="gen" class="on">عام</button><button data-t="raw">فيديو خام</button></div>
+    <div class="uBody">
+      <div class="uPane" data-t="gen" id="uGen"></div>
+      <div class="uPane hidden" data-t="raw" id="uRaw"></div>
+    </div>
+    <div class="uFoot"><span class="dimTx">أي تغيير بيتحفظ لوحده</span><span id="uSaved" class="uSaved" aria-live="polite"><svg class="ic"><use href="#i-check"/></svg>اتحفظ</span></div>
+  </aside>
+<div id="dzFilesCard" class="card"><div id="dzFiles"></div><div id="dzMiss" class="hint dim"></div></div>
+<div id="upBox" class="card"><div class="upRow"><span>النسخة <bdi id="upVer"></bdi></span><button id="upCheck" class="btn ghost sm">شوف لو فيه تحديث</button><button id="upGo" class="btn primary sm hidden">حدّث دلوقتي</button><button id="upBack" class="btn ghost sm hidden"></button></div><div id="upSt" class="hint dim"></div></div>
+<div id="upBar" class="upBar hidden"><div><b id="upBarTx"></b><span id="upBarNote" class="dimTx"></span></div><button id="upBarGo" class="btn primary sm">حدّث</button></div>
+<nav class="steps" id="steps">
+  <button data-step="1" class="on"><span class="dot"><svg class="ic main"><use href="#i-file-text"/></svg><svg class="ic tick"><use href="#i-check"/></svg></span><span class="lbl">الملف</span></button>
+  <button data-step="2"><span class="dot"><svg class="ic main"><use href="#i-clipboard-list"/></svg><svg class="ic tick"><use href="#i-check"/></svg></span><span class="lbl">البيانات</span></button>
+  <button data-step="3"><span class="dot"><svg class="ic main"><use href="#i-type"/></svg><svg class="ic tick"><use href="#i-check"/></svg></span><span class="lbl">العناوين</span></button>
+  <button data-step="4"><span class="dot"><svg class="ic main"><use href="#i-download"/></svg><svg class="ic tick"><use href="#i-check"/></svg></span><span class="lbl">الفيديوهات</span></button>
+  <button data-step="5" title="الثامب والتصدير"><span class="dot"><svg class="ic main"><use href="#i-clapperboard"/></svg><svg class="ic tick"><use href="#i-check"/></svg></span><span class="lbl">الثامب</span></button>
+</nav>
+
+<main>
+    <section class="step" data-step="1">
+    <div class="card tmpl">
+      <div class="cardHead"><svg class="ic gold"><use href="#i-layers"/></svg><b>القالب</b>
+        <button id="btnRefreshSeqs" class="icon-btn sm" title="تحديث"><svg class="ic"><use href="#i-refresh-cw"/></svg></button>
+      </div>
+      <div id="editChip" class="editChip hidden"></div>
+      <select id="tmplSel"></select>
+      <div id="tmplHint" class="hint hidden"></div>
+      <div class="modeRow"><span class="lbl">نوع الفيديو</span><div class="seg mode" id="modeSeg"><button data-m="raw">خام</button><button data-m="quote">اقتباس</button></div><em id="modeHint"></em></div>
+      <label class="switch row"><input type="checkbox" id="optNewSeq" checked><span class="track"></span>سيكونس جديدة من القالب لكل فيديو</label>
+    </div>
+    <div class="intro">
+      <h3>ملف المحرر</h3>
+      <p>افتح الدوك من جيميل الشغل، وانسخه كله والصقه هنا. القراءة بتحصل لوحدها.</p>
+      <div class="keys"><kbd>⌘</kbd><kbd>A</kbd><span>ثم</span><kbd>⌘</kbd><kbd>C</kbd></div>
+    </div>
+    <label class="drop">
+      <textarea id="docText" spellcheck="false" placeholder=" "></textarea>
+      <span class="drop-empty">
+        <svg class="ic big"><use href="#i-clipboard-paste"/></svg>
+        <b>الصق ملف الدوك</b>
+        <span>⌘V</span>
+      </span>
+    </label>
+    <div class="actions"><button id="btnPaste" class="btn ghost"><svg class="ic"><use href="#i-clipboard-paste"/></svg>لصق من الكليبورد</button><button id="btnReadBack" class="btn ghost" title="يقرا العناوين من السيكونس المفتوحة عشان تعدّلها وتطبّق عليها"><svg class="ic"><use href="#i-refresh-cw"/></svg>عدّل السيكونس المفتوحة</button></div>
+  </section>
+
+    <section class="step hidden" data-step="2">
+    <div id="missing" class="chips"></div>
+    <div id="aiBox" class="card hidden"></div>
+    <div class="card fields">
+      <div class="field"><label for="fTemp"><svg class="ic"><use href="#i-type"/></svg>العنوان المؤقت</label><input id="fTemp"></div>
+      <div class="field" id="fFixedField"><label for="fFixed"><svg class="ic"><use href="#i-layers"/></svg>العنوان المثبت <em id="fixedHint"></em></label><input id="fFixed"></div>
+      <div class="field"><label for="fLoc"><svg class="ic"><use href="#i-map-pin"/></svg>الموقع</label><input id="fLoc"></div>
+      <div class="field"><label for="fDate"><svg class="ic"><use href="#i-calendar"/></svg>التاريخ</label><input id="fDate"></div>
+      <div class="grid2">
+        <div class="field"><label for="fSrc"><svg class="ic"><use href="#i-at-sign"/></svg>المعرّف</label><input id="fSrc" dir="ltr"></div>
+        <div class="field"><label for="fIcon"><svg class="ic"><use href="#i-globe"/></svg>المنصة</label><select id="fIcon"></select></div>
+      </div>
+    </div>
+    <div id="notesBox" class="note hidden"></div>
+  </section>
+
+    <section class="step hidden" data-step="3">
+    <div class="card split" id="splitTemp">
+      <div class="cardHead">
+        <span class="badge">V6</span><b>العنوان المؤقت</b>
+        <div class="seg kSel" data-opts="0:تلقائي,2:2,3:3"></div>
+      </div>
+      <div class="stage"><div class="pills"></div></div>
+      <div class="lineInputs"></div>
+      <div class="tools">
+        <button class="alt btn ghost sm"><svg class="ic"><use href="#i-refresh-cw"/></svg>اقتراح تاني</button>
+        <label class="switch"><input type="checkbox" class="kash" checked><span class="track"></span>كشيدة</label>
+      </div>
+    </div>
+
+    <div class="card split" id="splitFixed">
+      <div class="cardHead">
+        <span class="badge">V6</span><b>العنوان المثبت</b>
+        <div class="seg kSel" data-opts="0:تلقائي,1:1,2:2,3:3"></div>
+      </div>
+      <div class="stage"><div class="locPill"></div><div class="pills"></div></div>
+      <div class="lineInputs"></div>
+      <div class="tools">
+        <button class="alt btn ghost sm"><svg class="ic"><use href="#i-refresh-cw"/></svg>اقتراح تاني</button>
+        <label class="switch"><input type="checkbox" class="kash" checked><span class="track"></span>كشيدة</label>
+      </div>
+    </div>
+
+    <div class="card subsCard hidden" id="subsCard">
+      <div class="cardHead"><span class="badge">CC</span><b>الترجمة · سطر واحد</b><span id="subsInfo" class="subsInfo"></span></div>
+      <div id="subsList" class="subsList"></div>
+      <div class="tools">
+        <button id="btnSync" class="btn ghost sm"><svg class="ic"><use href="#i-clock"/></svg>زامن مع الصوت</button>
+        <button id="btnResplit" class="btn ghost sm"><svg class="ic"><use href="#i-refresh-cw"/></svg>إعادة التقسيم</button>
+        <button id="btnAiSplit" class="btn ghost sm hidden"><svg class="ic"><use href="#i-wand-sparkles"/></svg>قسّم بالذكاء الاصطناعي</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="cardHead"><svg class="ic gold"><use href="#i-layers"/></svg><b>اللي هيتكتب على التايم لاين</b></div>
+      <table id="preview" class="preview"></table>
+    </div>
+  </section>
+
+    <section class="step hidden" data-step="4">
+    <ul id="linkList" class="links"></ul>
+    <div class="card opts">
+      <label class="switch row"><input type="checkbox" id="optReplace" checked><span class="track"></span>امسح V1 و A1 القديم</label>
+      <label class="switch row"><input type="checkbox" id="optCut" checked><span class="track"></span>قص حسب التايم كود اللي في الدوك</label>
+      <label class="switch row"><input type="checkbox" id="optExtend" checked><span class="track"></span>اظبط طول الجرافيكس على الفيديو</label>
+      <label class="switch row"><input type="checkbox" id="optLogo" checked><span class="track"></span>غطّي الاسم واللوجو اللي على المادة</label>
+      <label class="switch row"><input type="checkbox" id="optMusic" checked><span class="track"></span>حط مزيكا</label>
+      <div class="field"><label>نوع المزيكا</label><select id="optMusicType"></select></div>
+      <label class="switch row"><input type="checkbox" id="optReferral" checked><span class="track"></span>حط الإحالة (شاهد البث الحي)</label>
+      <label class="switch row"><input type="checkbox" id="optReframe" checked><span class="track"></span>لو الأكشن تحت: ثبّت تحت وكبّر</label>
+      <label class="switch row hidden"><input type="checkbox" id="optAutoExport"><span class="track"></span>ابعت للإكسبورت بعد الرص</label>
+    </div>
+    <div class="actions wrap">
+      <button id="btnAddFiles" class="btn ghost"><svg class="ic"><use href="#i-file-plus"/></svg>إضافة ملفات</button>
+      <button id="btnRedl" class="btn ghost hidden"><svg class="ic"><use href="#i-list-restart"/></svg>نزّل تاني</button><button id="btnPlaceDone" class="btn ghost"><svg class="ic"><use href="#i-list-restart"/></svg>إعادة الرص</button>
+      <button id="btnSubsOnly" class="btn ghost" disabled title="مفيش ترجمة في الدوك ده"><span class="badge">CC</span><span class="t">نزّل الترجمة بس</span></button>
+      <button id="btnBlurApply" class="btn hidden" title="بحط البلور المستني على تراك واحد (V2) والبروجكت مفتوح"><svg class="ic"><use href="#i-check"/></svg><span class="t">طبّق البلور</span></button>
+      <button id="btnOpenFolder" class="btn ghost"><svg class="ic"><use href="#i-folder-open"/></svg>الفولدر</button>
+      <button id="btnToThumb" class="btn ghost"><svg class="ic"><use href="#i-clapperboard"/></svg>الثامب والتصدير</button>
+      <button id="btnExport" class="btn ghost hidden"><svg class="ic"><use href="#i-download"/></svg>تصدير لـ Media Encoder</button>
+      <button id="btnNewVideo" class="btn new-video"><svg class="ic"><use href="#i-rotate-ccw"/></svg><span class="t">فيديو جديد</span></button>
+    </div>
+  </section>
+
+    <section class="step hidden" data-step="5" id="thApp">
+    <div class="hint dim"><span id="thPre" class="hidden">السيكونس: </span><b id="thName"></b> <button id="thUse" class="btn ghost sm hidden" title="لو عايز تعمل ثامب لسيكونس معمولة قبل كده">اشتغل على السيكونس المفتوحة</button></div>
+    <div class="card">
+      <div class="thTop"><div id="thPrev"></div><div class="thR">
+        <div class="field"><label>نص الثامب <em>سطر واحد = تقسيم تلقائي</em></label><textarea id="thText" rows="3" spellcheck="false"></textarea></div>
+        <button id="thSuggest" class="btn ghost sm" title="بيختار لقطة من الفوتاج ويعمل الثامب عليها">اقترح فريم</button>
+        <button id="thFrame" class="btn ghost sm" title="وقّف المؤشر في التايم لاين على اللقطة">من الفريم ده</button>
+        <button id="thFile" class="btn ghost sm">صورة من الجهاز</button>
+        <button id="thAdj" class="btn ghost sm" title="حرّك الصورة وكبّرها وانت شايف مكان السطور">ظبط الكادر</button></div></div>
+      <div id="thHint" class="hint warnTx hidden"></div>
+      <div id="thAdjBox" class="thAdj hidden"><div id="thAdjS"><img alt="" draggable="false"><i class="g"></i><i class="z"></i><i class="b"></i></div>
+        <div><div class="hint dim">اسحب الصورة. العنصر المهم يبقى جوا المستطيل وفوق السطور.</div><div class="field"><label>الحجم</label><input id="thAdjZ" type="range" min="50" max="250" step="1" dir="ltr"></div><div id="thAdjN" class="hint dim"></div></div></div>
+    </div>
+    <div class="card opts">
+      <label class="switch row"><input type="checkbox" id="thKash" checked><span class="track"></span>كشيدة توازن السطور</label>
+      <div class="field"><label>شعار الفقرة</label><select id="thProg"></select></div>
+      <div class="field"><label>المنصات <em>كل منصة ليها ثامب وفيديو</em></label><div id="thPlats"></div></div>
+    </div>
+    <div class="hint dim" id="thDest"></div>
+    <div class="hint warnTx hidden" id="thArm"></div>
+    <div class="actions wrap"><button id="thOpen" class="btn ghost"><svg class="ic"><use href="#i-folder-open"/></svg>فولدر التصدير</button><button id="thNew" class="btn ghost"><svg class="ic"><use href="#i-rotate-ccw"/></svg>فيديو جديد</button></div>
+    <details class="thSet"><summary>القالب والفولدر</summary><div class="field"><label>ملف الثامب (PSD)</label><input id="thPsd" dir="ltr"></div><div class="field"><label>فولدر Production</label><input id="thRoot" dir="ltr"></div></details>
+  </section>
+
+    <section class="step hidden" data-step="settings">
+    <div class="intro"><h3>الإعدادات</h3></div>
+    <div class="card fields">
+      <div class="field"><label>مسار yt-dlp <em>فاضي = تلقائي</em></label><input id="sYtdlp" dir="ltr"></div>
+      <div class="field"><label>كوكيز المتصفح</label>
+        <select id="sBrowser">
+          <option value="chrome">Chrome</option><option value="safari">Safari</option>
+          <option value="firefox">Firefox</option><option value="brave">Brave</option>
+          <option value="edge">Edge</option><option value="">بدون</option>
+        </select>
+      </div>
+      <div class="field"><label>فولدر التنزيل <em>فاضي = جنب البروجكت</em></label><input id="sOut" dir="ltr"></div>
+      <div class="field"><label>فولدر تنزيلات Downie <em>فاضي = Downloads</em></label><input id="sDownie" dir="ltr"></div>
+    </div>
+    <div class="card fields">
+      <div class="field"><label>بريسيت الإكسبورت (.epr)</label>
+        <div class="pick"><input id="sPreset" dir="ltr"><button id="btnPickPreset" class="btn ghost sm">اختار</button></div></div>
+      <div class="field"><label>فولدر الإكسبورت <em>فاضي = Exports جنب البروجكت</em></label><input id="sExportDir" dir="ltr"></div>
+      <label class="switch row"><input type="checkbox" id="sAutoStart"><span class="track"></span>ابدأ الـ Queue في Media Encoder لوحده</label>
+    </div>
+    <div class="card fields">
+      <div class="grid2">
+        <div class="field"><label>طول سطر العنوان المؤقت <em>حروف</em></label><input id="sCapTemp" type="number" min="8" step="1"></div>
+        <div class="field"><label>طول سطر العنوان المثبت <em>حروف</em></label><input id="sCapFixed" type="number" min="8" step="1"></div>
+      </div>
+      <div class="grid3">
+        <div class="field"><label>تراك العناوين <em>V</em></label><input id="sTitleTrack" type="number" min="1" step="1"></div>
+        <div class="field"><label>تراك المصدر <em>V</em></label><input id="sSourceTrack" type="number" min="1" step="1"></div>
+        <div class="field"><label>تراك التاريخ <em>V</em></label><input id="sDateTrack" type="number" min="1" step="1"></div>
+      </div>
+      <div class="field"><label>ترقيم قوايم الموجرت <em>بيبدأ من 0 أو 1</em></label><input id="sBase" type="number" min="0" max="1" step="1"></div>
+      <div class="field"><label>بن القوالب <em>القوالب بتتعرض من البن ده بس</em></label><input id="sTmplBin"></div>
+      <div class="field"><label>وكالات متتكتبش كمصدر <em>بينها فاصلة</em></label><input id="sAgencies"></div>
+      <div class="field"><label>المزيكا</label><select id="sMusic"><option value="always">على كل فيديو</option><option value="asked">بس لما البريف يطلب</option><option value="off">مقفولة</option></select></div>
+      <label class="switch row"><input type="checkbox" id="sReferral" checked><span class="track"></span>الإحالة على كل فيديو</label>
+      <div class="field"><label>سطر تحت الاسم <em>اختياري · لو فاضي الاسم بيبقى في النص</em></label><input id="sTagline" placeholder="مثلاً: AJ+ عربي"></div>
+      <div class="grid2">
+        <div class="field"><label>أيقونة Info Date <em>Location=0 · Date=1 · Source=2</em></label><input id="sInfoLoc" type="number" min="0" step="1"></div>
+        <div class="field"><label>أيقونة Location Date <em>Location=0 · Date=1 · Source=2</em></label><input id="sDateIcon" type="number" min="0" step="1"></div>
+      </div>
+    </div>
+    <div class="card fields">
+      <div class="grid2">
+        <div class="field"><label>أقصى طول لسطر الترجمة <em>حروف</em></label><input id="sCapSub" type="number" min="8" step="1"></div>
+        <div class="field"><label>Track Style بتاع الترجمة</label><input id="sSubStyle" placeholder="مثلاً: AJ_30 White"></div>
+      </div>
+      <div class="field"><label>مفتاح Gemini <em>اختياري ومجاني من aistudio.google.com · بيتحفظ على الجهاز بس</em></label><input id="sGeminiKey" type="password" dir="ltr" autocomplete="off"></div>
+      <div class="field"><label>موديل Gemini</label><input id="sGeminiModel" dir="ltr"></div>
+      <label class="switch row"><input type="checkbox" id="sAiReview"><span class="track"></span>مراجعة بالـ AI وقت الشك (نص الدوك بيتبعت لجوجل ساعتها)</label>
+    </div>
+    <div class="actions wrap">
+      <button id="btnSave" class="btn primary"><svg class="ic"><use href="#i-check"/></svg>حفظ</button>
+      <button id="btnInspect" class="btn ghost"><svg class="ic"><use href="#i-layers"/></svg>فحص الموجرتس</button>
+      <button id="btnCheckTools" class="btn ghost"><svg class="ic"><use href="#i-download"/></svg>فحص yt-dlp</button>
+      <button id="btnTgLogin" class="btn ghost"><svg class="ic"><use href="#i-link"/></svg>ربط تيليجرام</button>
+    </div>
+  </section>
+</main>
+
+<footer class="bar">
+  <details id="logWrap">
+    <summary><span id="status" class="status">جاهز</span><svg class="ic chev"><use href="#i-arrow-left"/></svg></summary>
+    <div id="log"></div>
+  </details>
+  <div class="nav">
+    <button id="btnBack" class="btn ghost square" title="رجوع"><svg class="ic"><use href="#i-arrow-right"/></svg></button>
+    <button id="btnNext" class="btn primary wide"><span class="t">التالي</span><svg class="ic"><use href="#i-arrow-left"/></svg></button>
+    <button id="thExport" class="btn wide xport hidden"><svg class="ic"><use href="#i-folder-open"/></svg><span class="t">صدّر</span></button>
+  </div>
+</footer>
+
+<script src="js/platform.js"></script>
+<script src="js/cep.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/review.js"></script>
+<script src="js/shapes.js"></script>
+<script src="js/selfcheck.js"></script>
+<script src="js/nobreak.js"></script>
+<script src="js/splitter.js"></script>
+<script src="js/subs.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/downloader.js"></script>
+<script src="js/drive-pick.js"></script>
+<script src="js/snap.js"></script>
+<script src="js/logos.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/raw-shots.js"></script>
+<script src="js/main.js"></script>
+<script src="js/headfit.js"></script>
+<script src="js/breaking.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/aj-thumb-plan.js"></script>
+<script src="js/aj-thumb-frame.js"></script>
+<script src="js/aj-thumb.js"></script>
+<script src="js/brk-thumb.js"></script>
+<script src="js/learn.js"></script>
+<script src="js/files.js"></script>
+<script src="js/update.js"></script>
+</body>
+</html>

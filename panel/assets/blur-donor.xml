@@ -1,0 +1,452 @@
+<?xml version='1.0' encoding='utf-8'?>
+<PremiereData Version="3"><VideoFilterComponent ObjectID="909" ClassID="d10da199-beea-4dd1-b941-ed3a78766d50" Version="9">
+		<Component Version="7">
+			<Node Version="1">
+				<Properties Version="1">
+					<BE.VideoFilterComponent.NextComponentNumber>2</BE.VideoFilterComponent.NextComponentNumber>
+				</Properties>
+			</Node>
+			<Params Version="1">
+				<Param Index="0" ObjectRef="1640" />
+				<Param Index="1" ObjectRef="1641" />
+				<Param Index="2" ObjectRef="1642" />
+				<Param Index="3" ObjectRef="1643" />
+				<Param Index="4" ObjectRef="1644" />
+				<Param Index="5" ObjectRef="1645" />
+				<Param Index="6" ObjectRef="1646" />
+				<Param Index="7" ObjectRef="1647" />
+				<Param Index="8" ObjectRef="1648" />
+				<Param Index="9" ObjectRef="1649" />
+				<Param Index="10" ObjectRef="1650" />
+				<Param Index="11" ObjectRef="1651" />
+				<Param Index="12" ObjectRef="1652" />
+				<Param Index="13" ObjectRef="1653" />
+				<Param Index="14" ObjectRef="1654" />
+				<Param Index="15" ObjectRef="1655" />
+				<Param Index="16" ObjectRef="1656" />
+				<Param Index="17" ObjectRef="1657" />
+				<Param Index="18" ObjectRef="1658" />
+			</Params>
+			<ID>3</ID>
+			<DisplayName>Gaussian Blur</DisplayName>
+		</Component>
+		<SubComponents Version="1">
+			<SubComponent Index="0" ObjectRef="1659" />
+		</SubComponents>
+		<VideoFilterType>2</VideoFilterType>
+		<MatchName>AE.Impact_Blur_FX</MatchName>
+	</VideoFilterComponent>
+	<VideoComponentParam ObjectID="1640" ClassID="cc12343e-f113-4d3b-ae05-b287db77d461" Version="10">
+		<ParameterControlType>16</ParameterControlType>
+		<Name>Error occurred</Name>
+		<ParameterID>8100</ParameterID>
+		<StartKeyframe>-91445760000000000,false,0,0,0,0,0,0</StartKeyframe>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="1641" ClassID="cc12343e-f113-4d3b-ae05-b287db77d461" Version="10">
+		<ParameterControlType>16</ParameterControlType>
+		<ParameterID>8040</ParameterID>
+		<StartKeyframe>-91445760000000000,false,0,0,0,0,0,0</StartKeyframe>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="1642" ClassID="fe47129e-6c94-4fc0-95d5-c056a517aaf3" Version="10">
+		<ParameterControlType>3</ParameterControlType>
+		<Name>Angle</Name>
+		<ParameterID>2</ParameterID>
+		<StartKeyframe>-91445760000000000,0.,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>-32768</LowerBound>
+		<UpperBound>32767</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="1643" ClassID="a4ff2d6e-7ac2-44f8-9d52-17d9ca50e542" Version="10">
+		<Name>Amount</Name>
+		<ParameterID>3</ParameterID>
+		<StartKeyframe>-91445760000000000,11.,0,0,0,0,0,0</StartKeyframe>
+		<CurrentValue>11</CurrentValue>
+		<LowerBound>0</LowerBound>
+		<UpperBound>1000</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="1644" ClassID="a4ff2d6e-7ac2-44f8-9d52-17d9ca50e542" Version="10">
+		<Name>Thickness</Name>
+		<ParameterID>4</ParameterID>
+		<StartKeyframe>-91445760000000000,11.,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>0</LowerBound>
+		<UpperBound>1000</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="1645" ClassID="cc12343e-f113-4d3b-ae05-b287db77d461" Version="10">
+		<Name>Uniform Blur</Name>
+		<ParameterID>5</ParameterID>
+		<StartKeyframe>-91445760000000000,true,0,0,0,0,0,0</StartKeyframe>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="1646" ClassID="a4ff2d6e-7ac2-44f8-9d52-17d9ca50e542" Version="10">
+		<Name>Chromatic Aberration</Name>
+		<ParameterID>6</ParameterID>
+		<StartKeyframe>-91445760000000000,0.,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>0</LowerBound>
+		<UpperBound>100</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="1647" ClassID="6e02e8bb-2569-46b2-8ab1-4ab11c43e9c8" Version="10">
+		<DiscontinuousInterpolate>true</DiscontinuousInterpolate>
+		<Name>Edge Behavior</Name>
+		<ParameterID>8</ParameterID>
+		<StartKeyframe>-91445760000000000,1,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>0</LowerBound>
+		<UpperBound>2</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="1648" ClassID="cc12343e-f113-4d3b-ae05-b287db77d461" Version="10">
+		<ParameterControlType>16</ParameterControlType>
+		<ParameterID>8240</ParameterID>
+		<StartKeyframe>-91445760000000000,false,0,0,0,0,0,0</StartKeyframe>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="1649" ClassID="6e02e8bb-2569-46b2-8ab1-4ab11c43e9c8" Version="10">
+		<DiscontinuousInterpolate>true</DiscontinuousInterpolate>
+		<Name>_ Overlay Mode</Name>
+		<ParameterID>8280</ParameterID>
+		<StartKeyframe>-91445760000000000,0,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>0</LowerBound>
+		<UpperBound>2</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="1650" ClassID="cc12343e-f113-4d3b-ae05-b287db77d461" Version="10">
+		<Name>_ Overlay Info</Name>
+		<ParameterID>8281</ParameterID>
+		<StartKeyframe>-91445760000000000,false,0,0,0,0,0,0</StartKeyframe>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="1651" ClassID="cc12343e-f113-4d3b-ae05-b287db77d461" Version="10">
+		<ParameterControlType>16</ParameterControlType>
+		<ParameterID>8141</ParameterID>
+		<StartKeyframe>-91445760000000000,false,0,0,0,0,0,0</StartKeyframe>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="1652" ClassID="a4ff2d6e-7ac2-44f8-9d52-17d9ca50e542" Version="10">
+		<Name>_ Applied Version</Name>
+		<ParameterID>8140</ParameterID>
+		<StartKeyframe>-91445760000000000,270002.,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>0</LowerBound>
+		<UpperBound>999999</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="1653" ClassID="a4ff2d6e-7ac2-44f8-9d52-17d9ca50e542" Version="10">
+		<ParameterID>8300</ParameterID>
+		<StartKeyframe>-91445760000000000,106869.,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>0</LowerBound>
+		<UpperBound>16777215</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="1654" ClassID="a4ff2d6e-7ac2-44f8-9d52-17d9ca50e542" Version="10">
+		<ParameterID>8301</ParameterID>
+		<StartKeyframe>-91445760000000000,1762523.,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>0</LowerBound>
+		<UpperBound>16777215</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="1655" ClassID="cc12343e-f113-4d3b-ae05-b287db77d461" Version="10">
+		<Name>_ Overlay Enabled</Name>
+		<ParameterID>9020</ParameterID>
+		<StartKeyframe>-91445760000000000,false,0,0,0,0,0,0</StartKeyframe>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="1656" ClassID="a4ff2d6e-7ac2-44f8-9d52-17d9ca50e542" Version="10">
+		<Name>_ Sequence Width</Name>
+		<ParameterID>9040</ParameterID>
+		<StartKeyframe>-91445760000000000,-1.,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>-1</LowerBound>
+		<UpperBound>1000000000</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="1657" ClassID="a4ff2d6e-7ac2-44f8-9d52-17d9ca50e542" Version="10">
+		<Name>_ Sequence Height</Name>
+		<ParameterID>9041</ParameterID>
+		<StartKeyframe>-91445760000000000,-1.,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>-1</LowerBound>
+		<UpperBound>1000000000</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="1658" ClassID="a4ff2d6e-7ac2-44f8-9d52-17d9ca50e542" Version="10">
+		<Name>_ Sequence Pixel Ratio</Name>
+		<ParameterID>9042</ParameterID>
+		<StartKeyframe>-91445760000000000,-1.,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>-1</LowerBound>
+		<UpperBound>1000000000</UpperBound>
+	</VideoComponentParam>
+	<VideoFilterComponent ObjectID="1659" ClassID="d10da199-beea-4dd1-b941-ed3a78766d50" Version="9">
+		<Component Version="7">
+			<Params Version="1">
+				<Param Index="0" ObjectRef="2702" />
+				<Param Index="1" ObjectRef="2703" />
+				<Param Index="2" ObjectRef="2704" />
+				<Param Index="3" ObjectRef="2705" />
+				<Param Index="4" ObjectRef="2706" />
+				<Param Index="5" ObjectRef="2707" />
+				<Param Index="6" ObjectRef="2708" />
+				<Param Index="7" ObjectRef="2709" />
+				<Param Index="8" ObjectRef="2710" />
+				<Param Index="9" ObjectRef="2711" />
+				<Param Index="10" ObjectRef="2712" />
+				<Param Index="11" ObjectRef="2713" />
+				<Param Index="12" ObjectRef="2714" />
+				<Param Index="13" ObjectRef="2715" />
+				<Param Index="14" ObjectRef="2716" />
+				<Param Index="15" ObjectRef="2717" />
+				<Param Index="16" ObjectRef="2718" />
+				<Param Index="17" ObjectRef="2719" />
+				<Param Index="18" ObjectRef="2720" />
+				<Param Index="19" ObjectRef="2721" />
+				<Param Index="20" ObjectRef="2722" />
+				<Param Index="21" ObjectRef="2723" />
+				<Param Index="22" ObjectRef="2724" />
+				<Param Index="23" ObjectRef="2725" />
+				<Param Index="24" ObjectRef="2726" />
+				<Param Index="25" ObjectRef="2727" />
+				<Param Index="26" ObjectRef="2728" />
+				<Param Index="27" ObjectRef="2729" />
+				<Param Index="28" ObjectRef="2730" />
+				<Param Index="29" ObjectRef="2731" />
+				<Param Index="30" ObjectRef="2732" />
+				<Param Index="31" ObjectRef="2733" />
+				<Param Index="32" ObjectRef="2734" />
+				<Param Index="33" ObjectRef="2735" />
+				<Param Index="34" ObjectRef="2736" />
+				<Param Index="35" ObjectRef="2737" />
+			</Params>
+			<InstanceName>01</InstanceName>
+			<DisplayName>Mask2</DisplayName>
+		</Component>
+		<PremiereFilterPrivateData Encoding="base64" BinaryHash="801239b7-73d1-ddc5-2fb7-1cc30000007c">a2NpbgEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIDl+f//////AQAAAAAAAACA5fn//////wEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+		</PremiereFilterPrivateData>
+		<VideoFilterType>2</VideoFilterType>
+		<MatchName>AE.ADBE AEMask2</MatchName>
+	</VideoFilterComponent>
+	<VideoComponentParam ObjectID="2702" ClassID="cc12343e-f113-4d3b-ae05-b287db77d461" Version="10">
+		<ParameterControlType>11</ParameterControlType>
+		<ParameterID>1</ParameterID>
+		<StartKeyframe>-91445760000000000,false,0,0,0,0,0,0</StartKeyframe>
+		<UpperBound>false</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2703" ClassID="cc12343e-f113-4d3b-ae05-b287db77d461" Version="10">
+		<ParameterControlType>16</ParameterControlType>
+		<ParameterID>2</ParameterID>
+		<StartKeyframe>-91445760000000000,false,0,0,0,0,0,0</StartKeyframe>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2704" ClassID="cc12343e-f113-4d3b-ae05-b287db77d461" Version="10">
+		<ParameterControlType>16</ParameterControlType>
+		<ParameterID>3</ParameterID>
+		<StartKeyframe>-91445760000000000,false,0,0,0,0,0,0</StartKeyframe>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2705" ClassID="cc12343e-f113-4d3b-ae05-b287db77d461" Version="10">
+		<ParameterControlType>16</ParameterControlType>
+		<ParameterID>4</ParameterID>
+		<StartKeyframe>-91445760000000000,false,0,0,0,0,0,0</StartKeyframe>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2706" ClassID="cc12343e-f113-4d3b-ae05-b287db77d461" Version="10">
+		<ParameterControlType>16</ParameterControlType>
+		<ParameterID>19</ParameterID>
+		<StartKeyframe>-91445760000000000,false,0,0,0,0,0,0</StartKeyframe>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2707" ClassID="cc12343e-f113-4d3b-ae05-b287db77d461" Version="10">
+		<ParameterControlType>16</ParameterControlType>
+		<ParameterID>20</ParameterID>
+		<StartKeyframe>-91445760000000000,false,0,0,0,0,0,0</StartKeyframe>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2708" ClassID="cc12343e-f113-4d3b-ae05-b287db77d461" Version="10">
+		<ParameterControlType>12</ParameterControlType>
+		<ParameterID>5</ParameterID>
+		<StartKeyframe>-91445760000000000,false,0,0,0,0,0,0</StartKeyframe>
+		<UpperBound>false</UpperBound>
+	</VideoComponentParam>
+	<ArbVideoComponentParam ObjectID="2709" ClassID="313e54d4-6903-49ad-b0bf-8262cdd10f4e" Version="3">
+		<ParameterControlType>22</ParameterControlType>
+		<Name>Tracker</Name>
+		<ParameterID>6</ParameterID>
+		<StartKeyframePosition>-91445760000000000</StartKeyframePosition>
+		<StartKeyframeValue Encoding="base64" BinaryHash="11d96c46-af5b-7d09-d31f-ff4d00000074">AQAAAAAAgD8AAAAAAAAAAAAAAAAAAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAAAAAAAAAAAAAAAAAIA/AAAAAAAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAAAA=
+		</StartKeyframeValue>
+	</ArbVideoComponentParam>
+	<ArbVideoComponentParam ObjectID="2710" ClassID="313e54d4-6903-49ad-b0bf-8262cdd10f4e" Version="3">
+		<ParameterControlType>22</ParameterControlType>
+		<Name>Tracker</Name>
+		<ParameterID>24</ParameterID>
+		<StartKeyframePosition>-91445760000000000</StartKeyframePosition>
+		<StartKeyframeValue Encoding="base64" BinaryHash="7e1dd7c7-192f-6e7c-9eaf-b97400000070">DAAAAAgADAAEAAgACAAAABgAAABMAAAAEAAMAAAAAAAAAAcAAAAIABAAAAAAAAAABAAAACQAAABjN2Y5OThlNC00ZDk1LTQ0MGYtYjY5Ny0xNDZmN2E5ZTc0YWEAAAAAAAAAAA==
+		</StartKeyframeValue>
+	</ArbVideoComponentParam>
+	<ArbVideoComponentParam ObjectID="2711" ClassID="313e54d4-6903-49ad-b0bf-8262cdd10f4e" Version="3">
+		<ParameterControlType>22</ParameterControlType>
+		<Name>Path</Name>
+		<ParameterID>7</ParameterID>
+		<StartKeyframePosition>-91445760000000000</StartKeyframePosition>
+		<StartKeyframeValue Encoding="base64" BinaryHash="80b9ee9f-c875-5ca6-caa6-86bd00000092">AgAAAAEAAABWeQAAAAIAAAAEAAAAAAAAAGaF2j0SBis/ZoXaPRIGKz9mhdo9EgYrPwAAAAAFKFs/EgYrPwUoWz8SBis/BShbPxIGKz8AAAAABShbP0rwWz8FKFs/SvBbPwUoWz9K8Fs/AAAAAGaF2j1K8Fs/ZoXaPUrwWz9mhdo9SvBbPwE=
+		</StartKeyframeValue>
+	</ArbVideoComponentParam>
+	<VideoComponentParam ObjectID="2712" ClassID="cc12343e-f113-4d3b-ae05-b287db77d461" Version="10">
+		<ParameterControlType>11</ParameterControlType>
+		<Name>Transform</Name>
+		<ParameterID>8</ParameterID>
+		<StartKeyframe>-91445760000000000,false,0,0,0,0,0,0</StartKeyframe>
+		<UpperBound>false</UpperBound>
+	</VideoComponentParam>
+	<PointComponentParam ObjectID="2713" ClassID="ca81d347-309b-44d2-acc7-1c572efb973c" Version="4">
+		<Name>Position</Name>
+		<ParameterID>9</ParameterID>
+		<StartKeyframe>-91445760000000000,0.50372207164764404:0.80822873115539551,0,0,0,0,0,0,5,4,0,0,0,0</StartKeyframe>
+	</PointComponentParam>
+	<PointComponentParam ObjectID="2714" ClassID="ca81d347-309b-44d2-acc7-1c572efb973c" Version="4">
+		<Name>Scale</Name>
+		<ParameterID>11</ParameterID>
+		<StartKeyframe>-91445760000000000,1:1,0,0,0,0,0,0,5,4,0,0,0,0</StartKeyframe>
+	</PointComponentParam>
+	<VideoComponentParam ObjectID="2715" ClassID="a4ff2d6e-7ac2-44f8-9d52-17d9ca50e542" Version="10">
+		<LowerUIBound>0</LowerUIBound>
+		<Name>Scale Height</Name>
+		<ParameterID>26</ParameterID>
+		<UpperUIBound>200</UpperUIBound>
+		<StartKeyframe>-91445760000000000,100.,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>-5000</LowerBound>
+		<UpperBound>5000</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2716" ClassID="a4ff2d6e-7ac2-44f8-9d52-17d9ca50e542" Version="10">
+		<LowerUIBound>0</LowerUIBound>
+		<Name>Scale Width</Name>
+		<ParameterID>27</ParameterID>
+		<UpperUIBound>200</UpperUIBound>
+		<StartKeyframe>-91445760000000000,100.,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>-5000</LowerBound>
+		<UpperBound>5000</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2717" ClassID="cc12343e-f113-4d3b-ae05-b287db77d461" Version="10">
+		<Name>Uniform Scale</Name>
+		<ParameterID>28</ParameterID>
+		<StartKeyframe>-91445760000000000,false,0,0,0,0,0,0</StartKeyframe>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2718" ClassID="fe47129e-6c94-4fc0-95d5-c056a517aaf3" Version="10">
+		<ParameterControlType>3</ParameterControlType>
+		<Name>Rotation</Name>
+		<ParameterID>12</ParameterID>
+		<StartKeyframe>-91445760000000000,0.,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>-32768</LowerBound>
+		<UpperBound>32767</UpperBound>
+	</VideoComponentParam>
+	<PointComponentParam ObjectID="2719" ClassID="ca81d347-309b-44d2-acc7-1c572efb973c" Version="4">
+		<Name>Anchor Point</Name>
+		<ParameterID>10</ParameterID>
+		<StartKeyframe>-91445760000000000,0.48138958215713501:0.76359832286834717,0,0,0,0,0,0,5,4,0,0,0,0</StartKeyframe>
+	</PointComponentParam>
+	<VideoComponentParam ObjectID="2720" ClassID="cc12343e-f113-4d3b-ae05-b287db77d461" Version="10">
+		<ParameterControlType>12</ParameterControlType>
+		<ParameterID>13</ParameterID>
+		<StartKeyframe>-91445760000000000,false,0,0,0,0,0,0</StartKeyframe>
+		<UpperBound>false</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2721" ClassID="cc12343e-f113-4d3b-ae05-b287db77d461" Version="10">
+		<ParameterControlType>11</ParameterControlType>
+		<Name>Sharpness</Name>
+		<ParameterID>30</ParameterID>
+		<StartKeyframe>-91445760000000000,false,0,0,0,0,0,0</StartKeyframe>
+		<UpperBound>false</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2722" ClassID="6e02e8bb-2569-46b2-8ab1-4ab11c43e9c8" Version="10">
+		<DiscontinuousInterpolate>true</DiscontinuousInterpolate>
+		<Name>Sharpness Method</Name>
+		<ParameterID>31</ParameterID>
+		<StartKeyframe>-91445760000000000,0,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>0</LowerBound>
+		<UpperBound>1</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2723" ClassID="a4ff2d6e-7ac2-44f8-9d52-17d9ca50e542" Version="10">
+		<Name>Contrast</Name>
+		<ParameterID>32</ParameterID>
+		<StartKeyframe>-91445760000000000,0.,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>0</LowerBound>
+		<UpperBound>100</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2724" ClassID="a4ff2d6e-7ac2-44f8-9d52-17d9ca50e542" Version="10">
+		<Name>Midpoint</Name>
+		<ParameterID>33</ParameterID>
+		<StartKeyframe>-91445760000000000,50.,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>0</LowerBound>
+		<UpperBound>100</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2725" ClassID="a4ff2d6e-7ac2-44f8-9d52-17d9ca50e542" Version="10">
+		<Name>Input Black</Name>
+		<ParameterID>34</ParameterID>
+		<StartKeyframe>-91445760000000000,0.,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>0</LowerBound>
+		<UpperBound>255</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2726" ClassID="a4ff2d6e-7ac2-44f8-9d52-17d9ca50e542" Version="10">
+		<Name>Input White</Name>
+		<ParameterID>35</ParameterID>
+		<StartKeyframe>-91445760000000000,255.,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>0</LowerBound>
+		<UpperBound>255</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2727" ClassID="a4ff2d6e-7ac2-44f8-9d52-17d9ca50e542" Version="10">
+		<Name>Gamma</Name>
+		<ParameterID>36</ParameterID>
+		<StartKeyframe>-91445760000000000,1.,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>0.10000000149011612</LowerBound>
+		<UpperBound>4</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2728" ClassID="cc12343e-f113-4d3b-ae05-b287db77d461" Version="10">
+		<ParameterControlType>12</ParameterControlType>
+		<ParameterID>37</ParameterID>
+		<StartKeyframe>-91445760000000000,false,0,0,0,0,0,0</StartKeyframe>
+		<UpperBound>false</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2729" ClassID="a4ff2d6e-7ac2-44f8-9d52-17d9ca50e542" Version="10">
+		<Name>Feather</Name>
+		<ParameterID>14</ParameterID>
+		<UpperUIBound>300</UpperUIBound>
+		<StartKeyframe>-91445760000000000,47.,0,0,0,0,0,0</StartKeyframe>
+		<CurrentValue>47</CurrentValue>
+		<LowerBound>0</LowerBound>
+		<UpperBound>5000</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2730" ClassID="a4ff2d6e-7ac2-44f8-9d52-17d9ca50e542" Version="10">
+		<Name>Opacity</Name>
+		<ParameterID>15</ParameterID>
+		<StartKeyframe>-91445760000000000,100.,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>0</LowerBound>
+		<UpperBound>100</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2731" ClassID="a4ff2d6e-7ac2-44f8-9d52-17d9ca50e542" Version="10">
+		<LowerUIBound>-300</LowerUIBound>
+		<Name>Expansion</Name>
+		<ParameterID>16</ParameterID>
+		<UpperUIBound>300</UpperUIBound>
+		<StartKeyframe>-91445760000000000,0.,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>-5000</LowerBound>
+		<UpperBound>5000</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2732" ClassID="cc12343e-f113-4d3b-ae05-b287db77d461" Version="10">
+		<ParameterID>17</ParameterID>
+		<StartKeyframe>-91445760000000000,false,0,0,0,0,0,0</StartKeyframe>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2733" ClassID="a4ff2d6e-7ac2-44f8-9d52-17d9ca50e542" Version="10">
+		<ParameterID>25</ParameterID>
+		<StartKeyframe>-91445760000000000,32.,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>0</LowerBound>
+		<UpperBound>192</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2734" ClassID="6e02e8bb-2569-46b2-8ab1-4ab11c43e9c8" Version="10">
+		<DiscontinuousInterpolate>true</DiscontinuousInterpolate>
+		<Name>Blend Mode</Name>
+		<ParameterID>21</ParameterID>
+		<StartKeyframe>-91445760000000000,0,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>0</LowerBound>
+		<UpperBound>2</UpperBound>
+	</VideoComponentParam>
+	<VideoComponentParam ObjectID="2735" ClassID="6e02e8bb-2569-46b2-8ab1-4ab11c43e9c8" Version="10">
+		<DiscontinuousInterpolate>true</DiscontinuousInterpolate>
+		<ParameterControlType>10</ParameterControlType>
+		<Name>Type</Name>
+		<ParameterID>22</ParameterID>
+		<StartKeyframe>-91445760000000000,2,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>0</LowerBound>
+		<UpperBound>4</UpperBound>
+	</VideoComponentParam>
+	<ArbVideoComponentParam ObjectID="2736" ClassID="313e54d4-6903-49ad-b0bf-8262cdd10f4e" Version="3">
+		<ParameterControlType>22</ParameterControlType>
+		<Name>User Interactions</Name>
+		<ParameterID>23</ParameterID>
+		<StartKeyframePosition>-91445760000000000</StartKeyframePosition>
+		<StartKeyframeValue Encoding="base64" BinaryHash="78e643da-f62d-ea4a-5b5e-85c500000034">EAAAAAAACgAMAAAABAAIAAoAAAAIAAAADAAAAAAAAAAAAAAAAAAAAA==
+		</StartKeyframeValue>
+	</ArbVideoComponentParam>
+	<VideoComponentParam ObjectID="2737" ClassID="6e02e8bb-2569-46b2-8ab1-4ab11c43e9c8" Version="10">
+		<DiscontinuousInterpolate>true</DiscontinuousInterpolate>
+		<ParameterID>38</ParameterID>
+		<StartKeyframe>-91445760000000000,1,0,0,0,0,0,0</StartKeyframe>
+		<LowerBound>0</LowerBound>
+		<UpperBound>1</UpperBound>
+	</VideoComponentParam>
+	</PremiereData>
