@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.2 */
+/* DZRT - AJA 1.0.3 */
 (function (root) {
   'use strict';
   var W = { face: 2, people: 1.2, fire: 4, obj: 1.3, att: 1, motion: 1.5 }, ZOOMS = [1, 1.15, 1.3, 1.5];
@@ -48,7 +48,47 @@
     best.why = top.k === 'obj' || top.k === 'att' ? 'salient' : top.k;
     return best;
   }
-  var api = { pick: pick, evidence: evidence, motionBoxes: motionBoxes, posters: posters, W: W, ZOOMS: ZOOMS };
+  function bars(g, w, h) {
+    if (!g || g.length < w * h || w < 40 || h < 40) return null;
+    function prof(horiz, k0, k1) {
+      var n = horiz ? w : h, m = horiz ? h : w, j0 = Math.floor(m * k0), j1 = Math.max(j0 + 1, Math.floor(m * k1)), out = new Array(n), i, j, a, b, sum;
+      for (i = 0; i < n; i++) { sum = 0; for (j = j0; j < j1; j++) { if (horiz) { a = g[j * w + i]; b = g[j * w + Math.min(w - 1, i + 1)]; } else { a = g[i * w + j]; b = g[Math.min(h - 1, i + 1) * w + j]; } sum += Math.abs(a - b); } out[i] = sum / (j1 - j0); }
+      return out;
+    }
+    function spikeOf(p, i) { var n = p.length, nb = []; for (var d = 3; d <= 12; d++) { if (i - d >= 0) nb.push(p[i - d]); if (i + d < n) nb.push(p[i + d]); } nb.sort(function (x, y) { return x - y; }); var md = nb[Math.floor(nb.length / 2)] || 0; return Math.max(p[i], i + 1 < n ? p[i + 1] : 0) / Math.max(md, 0.05); }
+    function edges(horiz) {
+      var p = prof(horiz, 0, 1), n = p.length, i, best = null, B = [];
+      for (var q = 0; q < 8; q++) B.push(prof(horiz, q / 8, (q + 1) / 8));
+      var mean = function (a, b) { var s2 = 0, c = 0; for (var q = Math.max(0, a); q < Math.min(n, b); q++) { s2 += p[q]; c++; } return c ? s2 / c : 0; };
+      var spike = function (i) { return spikeOf(p, i); };
+      var along = function (i) { var c = 0; for (var q = 0; q < 8; q++) if (Math.max(spikeOf(B[q], i - 1), spikeOf(B[q], i), spikeOf(B[q], i + 1)) >= 1.8) c++; return c; };
+      for (i = Math.ceil(n * 0.06); i < n * 0.42; i++) {
+        if (spike(i) < 2.5) continue;
+        for (var j = n - 1 - i - Math.ceil(n * 0.02); j <= n - 1 - i + Math.ceil(n * 0.02); j++) {
+          if (j <= i || j >= n || j - i < n * 0.25 || spike(j) < 2.5) continue;
+          var out = (mean(0, i - 2) + mean(j + 3, n)) / 2, inn = mean(i + 3, j - 2);
+          if (out < inn * 0.6 && (!best || spike(i) + spike(j) > best.k) && along(i) >= 6 && along(j) >= 6) best = { a: i + 1, b: j + 1, k: spike(i) + spike(j) };
+        }
+      }
+      return best ? { a: best.a, b: best.b } : { a: 0, b: n };
+    }
+    var H = edges(true), V = edges(false);
+    var l = H.a, r = H.b, t = V.a, b = V.b;
+    if (!l && r === w && !t && b === h) return null;
+    if ((l || r < w) && (!l || r === w || Math.abs(l - (w - r)) > w * 0.12)) { l = 0; r = w; }
+    if ((t || b < h) && (!t || b === h || Math.abs(t - (h - b)) > h * 0.12)) { t = 0; b = h; }
+    if (!l && r === w && !t && b === h) return null;
+    var m = Math.round(Math.min(w, h) * 0.006) + 4;
+    return { l: l ? l + m : 0, r: r < w ? r - m : w, t: t ? t + m : 0, b: b < h ? b - m : h };
+  }
+  function barCrop(b, w, h, pl) {
+    var kx = pl.w / w, ky = pl.h / h, ev = function (v) { return Math.floor(v / 2) * 2; };
+    var x = ev(b.l * kx), y = ev(b.t * ky), W = ev(b.r * kx) - x, H = ev(b.b * ky) - y, s = pl.s || 1;
+    var pose = { w: W, h: H, s: s, x: Math.round(pl.x + x * s), y: Math.round(pl.y + y * s) };
+    var fill = pose.x > 0.5 || pose.y > 0.5 || pose.x + W * s < 1079.5 || pose.y + H * s < 1919.5;
+    return { x: x, y: y, w: W, h: H, pose: pose, fill: fill };
+  }
+  var api = { bars: bars, barCrop: barCrop, pick: pick, evidence: evidence, motionBoxes: motionBoxes, posters: posters, W: W, ZOOMS: ZOOMS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.AJTFrame = api;
 })(typeof window !== 'undefined' ? window : globalThis);

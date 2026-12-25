@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.2 */
+/* DZRT - AJA 1.0.3 */
 (function (root) {
   'use strict';
   var MAX = 5e6, NODEF = { text: '', kash: true, plats: ['aj_now'], program: '' };
@@ -220,23 +220,40 @@
     var o = f + '.soft.png', g = list.map(function (c, i) { return '[a' + i + ']split[k' + i + '][b' + i + '];[b' + i + ']gblur=sigma=18,format=rgba,geq=r=\'r(X,Y)\':g=\'g(X,Y)\':b=\'b(X,Y)\':a=\'255*clip((1.2-hypot((X/W-' + (+c.cx).toFixed(4) + ')/' + (c.w / 2 + 0.01).toFixed(4) + ',(Y/H-' + (+c.cy).toFixed(4) + ')/' + (c.h / 2 + 0.01).toFixed(4) + '))/0.4,0,1)\'[m' + i + '];[k' + i + '][m' + i + ']overlay[a' + (i + 1) + ']'; }).join(';');
     return ff(['-i', f, '-filter_complex', '[0]null[a0];' + g, '-map', '[a' + list.length + ']', '-frames:v', '1', o]).then(function () { fs.renameSync(o, f); });
   }
+  function debar(tmp, pl) {
+    var F = root.AJTFrame; if (!F || !F.bars) return Promise.resolve(pl);
+    var w = pl.w >= pl.h ? 480 : Math.max(40, Math.round(480 * pl.w / pl.h)), h = pl.w >= pl.h ? Math.max(40, Math.round(480 * pl.h / pl.w)) : 480;
+    return ff(['-i', tmp, '-frames:v', '1', '-vf', 'scale=' + w + ':' + h + ',format=gray', '-f', 'rawvideo', '-'], { encoding: 'buffer', maxBuffer: 1 << 24 }).then(function (g) {
+      var b = F.bars(g, w, h); if (!b) return pl;
+      var R = F.barCrop(b, w, h, pl), cut = tmp.replace(/\.png$/, '-cut.png');
+      status('بشيل البارات المبلورة اللي في الفيديو...', 'run');
+      return ff(['-i', tmp, '-frames:v', '1', '-vf', 'crop=' + R.w + ':' + R.h + ':' + R.x + ':' + R.y, cut]).then(function () {
+        if (!has(cut)) return pl;
+        fs.renameSync(cut, tmp);
+        log('✂️ شلت البارات المبلورة اللي في الفيديو' + (R.fill ? '، والناقص هيتكمل بالـ Generative Fill' : ''));
+        return R.pose;
+      });
+    }).catch(function (e) { log('⚠️ مقدرتش أشوف البارات المبلورة: ' + e.message); return pl; });
+  }
   function setFrame(src, args, pl, whole, covers) {
-    var d = workDir(), out = path.join(d, 'frame.png'), tmp = path.join(d, 'frame-new.png'), eye = path.join(d, 'eye.png');
+    var d = workDir(), out = path.join(d, 'frame.png'), tmp = path.join(d, 'frame-new.png'), eye = path.join(d, 'eye.png'), cut = false;
     status('بجهز الصورة...', 'run');
     return ff(args.concat(['-i', src, '-frames:v', '1', '-vf', 'scale=' + pl.w + ':' + pl.h + ':flags=lanczos', tmp])).then(function () {
       if (!has(tmp)) throw new Error('مقدرتش أطلع الفريم من الفيديو');
       return unmark(tmp, covers);
     }).then(function () {
-      return ff(['-i', tmp, '-vf', whole ? 'null' : 'crop=1080:1920:' + -pl.x + ':' + -pl.y, '-frames:v', '1', eye]);
+      return debar(tmp, pl).then(function (np) { if (np !== pl) { pl = np; cut = true; } });
+    }).then(function () {
+      return ff(['-i', tmp, '-vf', whole || cut ? 'null' : 'crop=1080:1920:' + -pl.x + ':' + -pl.y, '-frames:v', '1', eye]);
     }).then(function () {
       var F = root.AJTFrame; if (!F) return null;
-      return Promise.all([subject(tmp, true), motionOf(src, args, pl)]).then(function (x) { var d = x[0]; return d && d.faces ? F.pick(d, x[1], pl, count(), !!s.program) : null; }, function () { return null; });
+      return Promise.all([subject(tmp, true), cut ? null : motionOf(src, args, pl)]).then(function (x) { var d = x[0]; return d && d.faces ? F.pick(d, x[1], pl, count(), !!s.program) : null; }, function () { return null; });
     }).then(function (best) {
       if (best) { rm(eye); fs.renameSync(tmp, out); rm(path.join(d, 'bg.png')); s.pose = best.pose; s.bg = ''; save(); log('🎯 ' + (WHY[best.why] || 'العنصر المهم') + ' فوق السطور' + (best.pose.s > (pl.s || 1) * 1.01 ? ' (قرّبت ' + Math.round(best.pose.s / (pl.s || 1) * 100) + '%)' : '')); return 'done'; }
       return subject(eye);
     }).then(function (r) {
       if (r === 'done') return;
-      rm(eye); var b = r.box && { x: r.box.x + (whole ? pl.x : 0), y: r.box.y + (whole ? pl.y : 0), w: r.box.w, h: r.box.h }, q = P.toZone(pl, b, r.why, count(), !!s.program);
+      rm(eye); var b = r.box && { x: r.box.x + (whole || cut ? pl.x : 0), y: r.box.y + (whole || cut ? pl.y : 0), w: r.box.w, h: r.box.h }, q = P.toZone(pl, b, r.why, count(), !!s.program);
       fs.renameSync(tmp, out); rm(path.join(d, 'bg.png')); s.pose = q || pl; s.bg = ''; save();
       log(q ? '🎯 ' + WHY[r.why] + ' بقى فوق السطور' : r.why === 'none' ? '⚠️ مش متأكد من العنصر المهم، لو محتاج حركه من "ظبط الكادر"' : '🎯 العنصر المهم فوق السطور أصلا');
     });
@@ -255,8 +272,9 @@
   function fromSeq(at) {
     var d = workDir(), shot = path.join(d, 'shot-' + Date.now() + '.png'), a = { id: o.id, name: o.name, out: shot }; if (at !== undefined) a.at = at;
     return call('ajtFrame', a).then(function (r) {
+      if (r.mode === 'file' && r.why && r.why.length) log('🖼️ الفريم من السورس (اللي فوقه مش داخل في الصورة: ' + r.why.join('، ') + ')');
       if (r.mode === 'file') return probe(r.file).then(function (p) { if (!p.w) throw new Error('مقدرتش أقرا الفيديو'); return setFrame(r.file, ['-ss', Math.max(0, r.at - o.frame / 2).toFixed(4)], A.place(p.w, p.h, r), false, keepMarks(r.file, r.covers)); });
-      var f = has(shot) ? shot : shot + '.png'; log('🖼️ فوق اللقطة تغطية أو إيفكت أو لاير زيادة، فخدتها من السيكونس زي ما هي باينة');
+      var f = has(shot) ? shot : shot + '.png'; log('🖼️ فوق اللقطة تغطية أو إيفكت أو لاير زيادة، فخدتها من السيكونس زي ما هي باينة' + (r.why && r.why.length ? ': ' + r.why.join('، ') : ''));
       return setFrame(f, [], { w: 1080, h: 1920, x: 0, y: 0, s: 1 }).then(function () { rm(f); }, function (e) { rm(f); throw e; });
     });
   }

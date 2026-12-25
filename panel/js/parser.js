@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.2 */
+/* DZRT - AJA 1.0.3 */
 (function (root) {
   'use strict';
   var LABELS = [
@@ -12,7 +12,7 @@
     { key: 'location', names: ['الموقع', 'اللوكيشن', 'المكان'] },
     { key: 'fixed',    names: ['عنوان مثبت', 'العنوان المثبت', 'عنوان ثابت', 'العنوان الثابت', 'الأستون الثابت', 'استون ثابت', 'استون مثبت', 'العنوان الثاني', 'الأستون المثبت', 'الاستون الثاني', 'الأستون الثاني', 'العنوان الفرعي'] },
     { key: 'date',     names: ['التاريخ', 'تاريخ'] },
-    { key: 'title',    names: ['تايتل', 'التايتل'] },
+    { key: 'title',    names: ['تايتل', 'التايتل', 'التوصيف', 'توصيف'] },
     { key: 'caption',  names: ['الكابشن', 'كابشن', 'الوصف'] },
     { key: 'notes',    names: ['ملاحظات عامة', 'ملاحظة عامة', 'ملاحظات', 'ملاحظة'] },
     { key: 'name',     names: ['الاسم والتايتل', 'الاسم و التايتل', 'الاسم والصفة', 'الاسم والمنصب', 'الاسم', 'اسم المتحدث', 'المتحدث'] },
@@ -299,10 +299,10 @@
     return r ? L.slice(0, li).concat(r.out, L.slice(r.end)).join('\n') : text;
   }
   function startOnly(text, bound) {
-    var L = text.split('\n'), RX = /^\s*((?:\d{1,2}:)?\d{1,2}:\d{2}(?:[\.:]\d{1,2})?)\s*[-–—:]?\s+(.+)$/, it = [], run = [], best = [];
+    var L = text.split('\n'), RX = /^\s*((?:\d{1,2}:)?\d{1,2}:\d{2}(?:[\.:]\d{1,2})?)\s*[-–—:|]?\s+(.+)$/, it = [], run = [], best = [];
     var bad = function (r) { return TC_RE.test(r) || !/[\u0600-\u06FF]/.test(r) || /^(?:من\s+|إلى\s+|الى\s+|حتى\s+|لحد\s+)?(?:ال)?(?:نهاي[ةه]|آخر|اخر|كامل|كاملا)/.test(r); };
     L.forEach(function (l, i) {
-      var c = l.replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, ''), m = RX.exec(c); TC_RE.lastIndex = 0;
+      var c = l.replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '').replace(/^[^\t]*\t(?=\s*(?:\d{1,2}:)?\d{1,2}:\d{2})/, ''), m = RX.exec(c); TC_RE.lastIndex = 0;
       var ok = m && !bad(m[2].trim()); TC_RE.lastIndex = 0;
       if (ok && (!run.length || tcToSec(m[1]) > run[run.length - 1].t)) run.push({ i: i, t: tcToSec(m[1]), x: m[2].trim() });
       else if (!c.trim() && run.length) return;

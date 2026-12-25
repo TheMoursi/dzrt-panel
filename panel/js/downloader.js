@@ -1,39 +1,112 @@
-/* DZRT - AJA 1.0.2 */
+/* DZRT - AJA 1.0.3 */
 (function () {
   'use strict';
   var req = (window.cep_node && window.cep_node.require) || (typeof require !== 'undefined' ? require : null);
   if (!req) { window.AJDownloader = { available: false }; return; }
   var PL = window.AJPlat, cp = req('child_process'), fs = req('fs'), path = PL.path;
   var HOME = PL.home, APPDIR = PL.appDir, env = PL.env, exists = PL.exists, findBin = PL.findBin;
-  function ytdlp(custom) { return findBin(['yt-dlp', 'yt-dlp_macos'], custom); }
+  var LATEST = path.join(APPDIR, PL.win ? 'yt-dlp-latest.exe' : 'yt-dlp-latest');
+  function mtime(f) { try { return fs.statSync(f).mtimeMs; } catch (e) { return 0; } }
+  function ytdlp(custom) {
+    var f = findBin(['yt-dlp', 'yt-dlp_macos'], custom);
+    return !(custom && f === custom) && mtime(LATEST) > mtime(f) ? LATEST : f;
+  }
   var ffmpeg = PL.ffmpeg;
   function version(bin, cb) {
     cp.execFile(bin, ['--version'], { env: env(), timeout: 60000, windowsHide: true }, function (err, out) {
       cb(err ? null : String(out).trim());
     });
   }
+  function cleanUrl(u) {
+    var s = String(u || '').replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\s]/g, '').replace(/&amp;/g, '&').replace(/[.,،؛;)\]»"']+$/, ''), x;
+    if (s && !/^[a-z][a-z0-9+.\-]*:\/\//i.test(s)) s = 'https://' + s;
+    for (var i = 0; i < 3; i++) {
+      try { x = new URL(s); } catch (e) { return s; }
+      var to = /^(www\.)?google\.[a-z.]+$/.test(x.hostname) && x.pathname === '/url' ? x.searchParams.get('q') || x.searchParams.get('url')
+        : /^lm?\.(facebook|instagram)\.com$/.test(x.hostname) ? x.searchParams.get('u') : '';
+      if (!/^https?:\/\//.test(to || '')) break;
+      s = to;
+    }
+    if (/^(www\.)?(fxtwitter|vxtwitter|fixupx|fixvx)\.com$/.test(x.hostname)) x.hostname = 'x.com';
+    if (/(^|\.)(x|twitter|instagram)\.com$/.test(x.hostname)) x.search = '';
+    else ['fbclid', 'mibextid', 'si', 'utm_source', 'utm_medium', 'utm_campaign', 'locale'].forEach(function (k) { if (x.searchParams.has(k)) x.searchParams.delete(k); });
+    return x.href;
+  }
+  var WHY = [
+    ['disk', /no space left|disk (is )?full/i, 'الهارد مليان، فضّي مساحة وجرب تاني'],
+    ['other', /requested format|unable to extract|cannot parse/i, 'الموقع غيّر طريقته وبرنامج التنزيل مش عارف يقراه'],
+    ['net', /timed? ?out|getaddrinfo|failed to resolve|name or service|nodename nor servname|connection (was )?(reset|aborted|refused|broken)|network is unreachable|temporary failure|remote end closed|incompleteread|\bssl\b|HTTP Error (429|5\d\d)/i, 'النت قطع أو الموقع مش بيرد، جرب تاني كمان شوية'],
+    ['geo', /geo.?restrict|(your|this) (country|location|region)/i, 'الفيديو مقفول في البلد اللي إنت فيها'],
+    ['login', /log.?in|sign in|registered users|age.?restrict|confirm your age|nsfw|empty media response|authentication/i, 'الموقع طالب تسجيل دخول عشان يفتح الفيديو ده'],
+    ['private', /private|available to everyone|certain audiences|protected|not authorized|(friends|followers) only|members.only/i, 'الحساب أو البوست خاص، مش متاح للعامة'],
+    ['gone', /HTTP Error (404|410)|removed|deleted|no longer available|does ?n.t exist|does not exist|unavailable|suspended|not available/i, 'البوست اتمسح أو اللينك غلط'],
+    ['novideo', /no video|no media/i, 'البوست ده مفيهوش فيديو']
+  ];
+  function why(err) {
+    for (var i = 0; i < WHY.length; i++) if (WHY[i][1].test(String(err || ''))) return { kind: WHY[i][0], text: WHY[i][2] };
+    return { kind: 'other', text: 'الموقع رفض التنزيل' };
+  }
+  function nextTry(url, kind, a, used) {
+    if (kind === 'disk') return null;
+    if (kind === 'net') return used.net ? null : { how: 'net', browser: a.browser, api: a.api, js: a.js, wait: 2500, say: 'النت قطع، بجرب تاني...' };
+    if (a.browser) return { how: 'plain', browser: '', say: 'بجرب من غير كوكيز المتصفح...' };
+    if (/\/\/(www\.)?(t|telegram)\.(me|org)\//i.test(url)) return null;
+    if (/\/\/([\w.]+\.)?(x|twitter)\.com\//i.test(url) && !used.api) return { how: 'api', browser: '', api: true, say: 'بجرب طريقة تانية لـ X...' };
+    if (kind === 'other' && !used.update) return { how: 'update', browser: '', update: true, say: 'بشوف لو برنامج التنزيل محتاج تحديث...' };
+    return null;
+  }
   function download(opts, onLine, cb) {
     var bin = ytdlp(opts.ytdlpPath);
     if (!bin) return cb(new Error('yt-dlp مش متسطب. شغّل ' + PL.installer + ' أو دوس "فحص yt-dlp" في الإعدادات.'));
-    var ff = ffmpeg();
+    var url = cleanUrl(opts.url), used = {}, sure = null, cur = null, timer = null, dead = false, over = false;
     try { fs.mkdirSync(opts.outDir, { recursive: true }); } catch (e) {}
-    var prefix = ('0' + opts.index).slice(-2);
+    function end(e, files) { if (!over) { over = true; cb(e, files || []); } }
+    function stop(w, raw, files) { end(new Error(w.text + ' (' + String(raw).slice(0, 200) + ')'), files); }
+    function go(a) {
+      cur = attempt(bin, url, opts, a, onLine, function (raw, files) {
+        cur = null;
+        if (!raw) return end(null, files);
+        if (dead) return end(new Error('التنزيل اتوقف'), files);
+        var w = why(raw), n;
+        if (!sure && !/^(other|net|disk)$/.test(w.kind)) sure = { w: w, raw: raw };
+        if (sure && w.kind === 'other') { w = sure.w; raw = sure.raw; }
+        n = nextTry(url, w.kind, a, used);
+        if (!n) return stop(w, raw, files);
+        used[n.how] = true; onLine('⚠️ ' + n.say);
+        if (!n.update) { timer = setTimeout(function () { timer = null; go(n); }, n.wait || 0); return; }
+        updateYtdlp(bin, function (nb, ver) {
+          if (dead) return end(new Error('التنزيل اتوقف'), files);
+          var js = /youtu\.?be/.test(url) && ver >= '2025.11' && !!findBin(['node'], null);
+          if (!nb && !js) return stop(w, raw, files);
+          if (nb) { bin = nb; onLine('✅ برنامج التنزيل اتحدّث لـ ' + ver); }
+          go({ how: 'update', browser: '', js: js });
+        });
+      });
+    }
+    go({ how: 'first', browser: opts.browser && !(PL.win && opts.browser === 'safari') ? opts.browser : '' });
+    return { kill: function () {
+      dead = true;
+      if (timer) { clearTimeout(timer); timer = null; end(new Error('التنزيل اتوقف')); }
+      if (cur) cur.kill();
+    } };
+  }
+  function attempt(bin, url, opts, a, onLine, cb) {
+    var ff = ffmpeg(), prefix = ('0' + opts.index).slice(-2);
     var args = [
-      '--no-playlist', '--newline', '--progress', '--no-warnings', '--restrict-filenames', '--no-mtime',
+      '--no-playlist', '--newline', '--progress', '--no-warnings', '--restrict-filenames', '--no-mtime', '--socket-timeout', '20',
       '--print', 'after_move:filepath',
       '-o', path.join(opts.outDir, prefix + '_%(extractor_key)s_%(id).40s.%(ext)s')
     ];
-    if (ff) {
-      args.push('--ffmpeg-location', ff,
-        '-f', 'bv*[vcodec^=avc1]+ba[acodec^=mp4a]/bv*[vcodec^=avc1]+ba/b[vcodec^=avc1]/bv*+ba/b',
-        '--merge-output-format', 'mp4');
-    } else {
-      args.push('-f', 'b[ext=mp4]/b');
-    }
+    var top = /youtu\.?be/i.test(url) ? 1080 : 2160;
+    if (ff) args.push('--ffmpeg-location', ff, '-f', 'bv*+ba/b', '-S', 'res:' + top + ',vcodec:h264,acodec:aac', '--merge-output-format', 'mp4');
+    else args.push('-f', 'b[ext=mp4]/b');
     if (PL.win) args.push('--encoding', 'utf-8');
-    if (opts.browser && !(PL.win && opts.browser === 'safari')) args.push('--cookies-from-browser', opts.browser);
-    args.push(opts.url);
-    var files = [], errBuf = '';
+    if (a.browser) args.push('--cookies-from-browser', a.browser);
+    if (a.api) args.push('--extractor-args', 'twitter:api=syndication');
+    if (a.js) args.push('--js-runtimes', 'node');
+    args.push(url);
+    var files = [], errBuf = '', done = false;
+    function fin(e) { if (!done) { done = true; cb(e, files.filter(exists)); } }
     var p = cp.spawn(bin, args, { env: env(), windowsHide: true });
     function handle(chunk, isErr) {
       String(chunk).split(/\r|\n/).forEach(function (l) {
@@ -46,24 +119,34 @@
     }
     p.stdout.on('data', function (d) { handle(d, false); });
     p.stderr.on('data', function (d) { handle(d, true); });
-    p.on('error', function (e) { cb(e); });
-    p.on('close', function (code) {
-      files = files.filter(exists);
-      if (code === 0 && files.length) return cb(null, files);
-      if (opts.browser && /cookies?|dpapi|decrypt/i.test(errBuf)) {
-        onLine('⚠️ كوكيز ' + opts.browser + ' مش متاحة، بجرب من غيرها...');
-        var o2 = {}; for (var k in opts) o2[k] = opts[k]; o2.browser = '';
-        var p2 = download(o2, onLine, cb);
-        if (opts.onRetry) opts.onRetry(p2);
-        return;
-      }
-      cb(new Error(lastError(errBuf) || ('yt-dlp خرج بكود ' + code)), files);
-    });
+    p.on('error', function (e) { fin(e.message); });
+    p.on('close', function (code) { fin(code === 0 && files.some(exists) ? null : lastError(errBuf) || ('yt-dlp خرج بكود ' + code)); });
     return p;
   }
   function lastError(s) {
     var lines = String(s).split('\n').filter(function (l) { return /ERROR/.test(l); });
     return lines.length ? lines[lines.length - 1].replace(/^ERROR:\s*/, '') : '';
+  }
+  function updateYtdlp(bin, cb) {
+    version(bin, function (have) {
+      cp.execFile(PL.curl, ['-sS', '-o', PL.win ? 'NUL' : '/dev/null', '--connect-timeout', '15', '-w', '%{redirect_url}', 'https://github.com/yt-dlp/yt-dlp/releases/latest'],
+        { env: env(), timeout: 30000, windowsHide: true }, function (e, so) {
+          var tag = (String(so || '').match(/\/tag\/([\d.]+)/) || [])[1];
+          if (e || !tag || (have && have >= tag)) return cb('', have || '');
+          var tmp = LATEST.replace(/(\.exe)?$/, '.new$1');
+          try { fs.mkdirSync(APPDIR, { recursive: true }); } catch (x) {}
+          cp.execFile(PL.curl, ['-sSL', '--fail', '-o', tmp, PL.ytdlpURL], { env: env(), timeout: 300000, windowsHide: true }, function (e2) {
+            function bad() { try { fs.unlinkSync(tmp); } catch (x) {} cb('', have || ''); }
+            if (e2) return bad();
+            try { fs.chmodSync(tmp, 493); } catch (x) {}
+            version(tmp, function (v) {
+              if (!v) return bad();
+              try { fs.renameSync(tmp, LATEST); } catch (x) { return bad(); }
+              cb(LATEST, v);
+            });
+          });
+        });
+    });
   }
   function installYtdlp(cb) {
     try { fs.mkdirSync(APPDIR, { recursive: true }); } catch (e) {}
@@ -80,14 +163,15 @@
   function videoCodec(file, cb) {
     var ff = ffmpeg(); if (!ff) return cb(undefined);
     cp.execFile(ff, ['-hide_banner', '-i', file], { env: env(), timeout: 60000, windowsHide: true }, function (e, so, se) {
-      var m = String(se || '').match(/Stream #[^\n]*Video:\s*(\w+)/);
-      cb(m ? m[1] : null);
+      var t = String(se || ''), m = t.match(/Stream #[^\n]*Video:\s*(\w+)/), a = t.match(/Stream #[^\n]*Audio:([^\n]*)/);
+      cb(m ? m[1] : null, a ? /HE-AAC|^\s*(opus|vorbis)\b/i.test(a[1]) : false);
     });
   }
   function makeEditable(file, onLine, cb) {
-    videoCodec(file, function (codec) {
+    videoCodec(file, function (codec, badAudio) {
       if (codec === undefined) return cb(null, file);
       if (codec === null) return cb(null, file, 'novideo');
+      if (EDITABLE.test(codec) && badAudio) return fixAudio(file, onLine, cb);
       if (EDITABLE.test(codec)) return cb(null, file);
       var out = file.replace(/\.\w+$/, '') + '_h264.mp4', tmp = out + '.part.mp4';
       if (exists(out)) return cb(null, out);
@@ -115,6 +199,18 @@
         });
       });
     });
+  }
+  function fixAudio(file, onLine, cb) {
+    var out = file.replace(/\.\w+$/, '') + '_aac.mp4', tmp = out + '.part.mp4';
+    if (exists(out)) return cb(null, out);
+    onLine('🔄 صوت الفيديو ده HE-AAC وبريمير بيبوّظه، بحوّل الصوت بس (الصورة زي ما هي)...');
+    cp.execFile(ffmpeg(), ['-v', 'error', '-y', '-i', file, '-map', '0:V:0', '-map', '0:a:0?', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2', '-movflags', '+faststart', tmp],
+      { env: env(), timeout: 10 * 60 * 1000, maxBuffer: 16 * 1024 * 1024, windowsHide: true }, function (e) {
+        if (e) { try { fs.unlinkSync(tmp); } catch (x) {} onLine('⚠️ مقدرتش أحوّل الصوت، هحطه زي ما هو: ' + e.message); return cb(null, file); }
+        try { fs.renameSync(tmp, out); } catch (x) { return cb(null, file); }
+        onLine('✅ الصوت اتحوّل: ' + path.basename(out));
+        cb(null, out);
+      });
   }
   function listVideos(dir) {
     try {
@@ -260,7 +356,7 @@
   window.AJDownloader = {
     gdrive: gdrive, driveLink: driveLink,
     openInDownie: openInDownie, openInTelegram: openInTelegram, tgReady: tgReady, tgDownload: tgDownload, tgLogin: tgLogin, watchNewVideo: watchNewVideo,
-    available: true, download: download, ytdlp: ytdlp, ffmpeg: ffmpeg, version: version,
+    available: true, cleanUrl: cleanUrl, why: why, nextTry: nextTry, updateYtdlp: updateYtdlp, download: download, ytdlp: ytdlp, ffmpeg: ffmpeg, version: version,
     installYtdlp: installYtdlp, openFolder: openFolder, listVideos: listVideos, takeFromDownloads: takeFromDownloads, makeEditable: makeEditable,
     join: path.join, dirname: path.dirname, home: HOME
   };

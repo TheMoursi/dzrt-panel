@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.2 */
+/* DZRT - AJA 1.0.3 */
 var AT = {};
 AT.psWork = function (enc) {
   var a = eval('(' + decodeURIComponent(enc) + ')'), res = { ok: false, error: '' }, keep = app.documents.length ? app.activeDocument : null, u = app.preferences.rulerUnits, dlg = app.displayDialogs, d = null, pic = null, step = 'open', sq = null;
@@ -189,7 +189,7 @@ AT.print = function (seq) { var o = []; for (var t = 0; t < seq.videoTracks.numT
 function ajtInfo(enc) {
   try {
     var seq = AJ.seq(), sp = AT.span(seq), f = AT.frame(seq), old = AT.find(seq, sp.from, f), v = [], foot = 0, c = AJ.clips(seq.videoTracks[0]);
-    for (var i = 0; i < c.length; i++) { if (c[i].disabled || AT.mine(c[i])) continue; var m = AT.file(c[i]), k = 1; try { k = c[i].getSpeed() || 1; } catch (e0) {} if (c[i].end.seconds > foot) foot = c[i].end.seconds; if (AT.isVideo(m)) var md = 0; try { var pi = c[i].projectItem; if (pi.getInPoint(1).seconds > 0.01 ) { pi.clearInPoint(); pi.clearOutPoint(); } md = pi.getOutPoint(1).seconds; if (!(md > 0)) md = pi.getOutPoint().seconds; } catch (e1) { md = 0; } v.push({ file: m, at: c[i].inPoint.seconds, a: c[i].start.seconds, b: c[i].end.seconds, k: k, md: md }); }
+    for (var i = 0; i < c.length; i++) { if (c[i].disabled || AT.mine(c[i])) continue; var m = AT.file(c[i]), k = 1; try { k = c[i].getSpeed() || 1; } catch (e0) {} if (c[i].end.seconds > foot) foot = c[i].end.seconds; if (AT.isVideo(m)) var md = 0; try { var pi = c[i].projectItem; if (AT.isVideo(m)) { pi.clearInPoint(); pi.clearOutPoint(); }  md = pi.getOutPoint(1).seconds; if (!(md > 0)) md = pi.getOutPoint().seconds; } catch (e1) { md = 0; } v.push({ file: m, at: c[i].inPoint.seconds, a: c[i].start.seconds, b: c[i].end.seconds, k: k, md: md }); }
     return AJ.str({ ok: true, id: seq.sequenceID, name: seq.name, project: app.project.path, w: seq.frameSizeHorizontal, h: seq.frameSizeVertical, frame: f, from: sp.from, to: sp.to, marked: sp.marked, end: sp.end, foot: foot, clips: v, play: seq.getPlayerPosition().seconds, thumb: old.length ? { track: old[0].t + 1, name: old[0].c.name, file: AT.file(old[0].c) } : null });
   } catch (e) { return AJ.str({ ok: false, error: String(e.message || e) }); }
 }
@@ -237,23 +237,24 @@ function ajtCovers(enc) {
 function ajtFrame(enc) {
   var off = [];
   try {
-    var a = AJ.arg(enc), seq = AT.same(a), i, c, hit = null, f = AT.frame(seq), hide = [], more = false, st = {};
+    var why = [], a = AJ.arg(enc), seq = AT.same(a), i, c, hit = null, f = AT.frame(seq), hide = [], more = false, st = {};
     if (a.at !== undefined) { var tm = new Time(); tm.seconds = a.at; seq.setPlayerPosition(tm.ticks); }
     var t = seq.getPlayerPosition().seconds;
     var covers = [];
-    for (i = 0; i < seq.videoTracks.numTracks; i++) { c = AT.enabledAt(seq.videoTracks[i], t); if (!c || seq.videoTracks[i].isMuted()) continue; if (String(c.name).indexOf(AJ.COVER) === 0) { var cr = AT.coverRect(c, t); if (cr) { covers.push(cr); continue; } } if (AT.ours(seq, c, f, st, i)) hide.push(i); else if (!hit) hit = { c: c, i: i }; else more = true; }
+    for (i = 0; i < seq.videoTracks.numTracks; i++) { c = AT.enabledAt(seq.videoTracks[i], t); if (!c || seq.videoTracks[i].isMuted()) continue; if (String(c.name).indexOf(AJ.COVER) === 0) { var cr = AT.coverRect(c, t); if (cr) { covers.push(cr); continue; } } if (AT.ours(seq, c, f, st, i)) hide.push(i); else if (!hit) hit = { c: c, i: i }; else { more = true; why.push('V' + (i + 1) + ' ' + c.name); } }
     if (!hit) throw new Error('مفيش فوتاج عند المؤشر، حرّك المؤشر على لقطة');
     var m = AJ.compOf(hit.c, 'AE.ADBE Motion'), plain = !more && hit.i === 0 && AT.isVideo(AT.file(hit.c));
-    for (i = 0; plain && i < hit.c.components.numItems; i++) if (!/^AE[.]ADBE (Motion|Opacity)$/.test(String(hit.c.components[i].matchName))) plain = false;
+    for (i = 0; plain && i < hit.c.components.numItems; i++) if (!/^AE[.]ADBE (Motion|Opacity)$/.test(String(hit.c.components[i].matchName))) { plain = false; why.push('V1: ' + hit.c.components[i].displayName); }
+    if (rot) why.push('V1: Rotation'); if (hit.i !== 0) why.push('الفوتاج مش على V1');
     var rot = m.properties[4] ? Number(m.properties[4].getValue()) : 0, still = !m.properties[0].isTimeVarying() && !m.properties[1].isTimeVarying(), k = 1; try { k = hit.c.getSpeed() || 1; } catch (e0) {}
-    var src = plain && !rot && k > 0;
+    var src = hit.i === 0 && AT.isVideo(AT.file(hit.c)) && !rot && k > 0;
     if (src) { var mt = new Time(); mt.seconds = hit.c.inPoint.seconds + (t - hit.c.start.seconds) * k; var pv = AT.valAt(m.properties[0], mt), sv = AT.valAt(m.properties[1], mt);
-      return AJ.str({ ok: true, mode: 'file', file: AT.file(hit.c), at: mt.seconds, t: t, scale: Number(sv), x: pv[0], y: pv[1], covers: covers }); }
+      return AJ.str({ ok: true, mode: 'file', file: AT.file(hit.c), at: mt.seconds, t: t, scale: Number(sv), x: pv[0], y: pv[1], covers: covers, why: why }); }
     app.enableQE(); var q = qe.project.getActiveSequence();
     var at = Number(q.CTI.secs); if (at === at && Math.abs(at - t) > f) throw new Error('المؤشر اتحرك، دوس تاني');
     for (i = 0; i < hide.length; i++) { off.push(hide[i]); seq.videoTracks[hide[i]].setMute(1); }
     q.exportFramePNG(q.CTI.timecode, AJ.native(a.out));
-    return AJ.str({ ok: true, mode: 'seq', file: a.out, t: t });
+    return AJ.str({ ok: true, mode: 'seq', file: a.out, t: t, why: why });
   } catch (e) { return AJ.str({ ok: false, error: String(e.message || e) }); }
   finally { for (var z = 0; z < off.length; z++) try { seq.videoTracks[off[z]].setMute(0); } catch (e9) {} }
 }

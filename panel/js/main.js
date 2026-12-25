@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.2 */
+/* DZRT - AJA 1.0.3 */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -859,9 +859,9 @@
     var ks = Object.keys(rmap).filter(function (f) { return rmap[f].length; });
     return ks.reduce(function (p, f) { return p.then(function () { return new Promise(function (res) {
       var go = function (d) {
-        rmap[f] = rmap[f].map(function (r) { return r.toEnd ? { in: r['in'], out: d > r['in'] ? d : r['in'] + 600 } : r; });
-        if (d && rmap[f].some(function (r) { return r.toEnd; })) log('⏱️ ' + AJBase(f) + ': من ' + rmap[f][0]['in'] + 's لآخر الفيديو (' + d.toFixed(1) + 's)');
-        if (d) rmap[f] = rmap[f].map(function (r) { if (r.out > d + 0.04 && r['in'] < d - 0.5) { log('⏱️ ' + AJBase(f) + ': التوقيت لحد ' + r.out + 'ث والفيديو ' + d.toFixed(2) + 'ث بس، القص لآخره (من غير أسود)'); return { in: r['in'], out: Math.floor(d * 100) / 100 }; } return r; });
+        var wasEnd = false; rmap[f].forEach(function (r) { if (r.toEnd) { r.out = d > r['in'] ? d : r['in'] + 600; delete r.toEnd; wasEnd = true; } });
+        if (d && wasEnd) log('⏱️ ' + AJBase(f) + ': من ' + rmap[f][0]['in'] + 's لآخر الفيديو (' + d.toFixed(1) + 's)');
+        if (d) rmap[f].forEach(function (r) { if (r.out > d + 0.04 && r['in'] < d - 0.5) { log('⏱️ ' + AJBase(f) + ': التوقيت لحد ' + r.out + 'ث والفيديو ' + d.toFixed(2) + 'ث بس، القص لآخره (من غير أسود)'); r.out = Math.floor(d * 100) / 100; } });
         res();
       };
       if (SY && SY.runner && SY.runner.duration) SY.runner.duration(f, go); else go(0);
@@ -871,13 +871,14 @@
     var K = window.AJSnap, nd = window.cep_node && window.cep_node.require, FF = window.AJPlat && window.AJPlat.ffmpeg && window.AJPlat.ffmpeg();
     if (!K || !nd || !FF) return Promise.resolve();
     var cpm = nd('child_process'), jobs = [];
-    Object.keys(rmap).forEach(function (f) { rmap[f].forEach(function (r) { ['in', 'out'].forEach(function (k) { if (r[k] > 0.3 || k === 'out') jobs.push({ f: f, r: r, k: k }); }); }); });
+    Object.keys(rmap).forEach(function (f) { rmap[f].forEach(function (r) { ['in', 'out'].forEach(function (k) { if (r[k] > 0.3 || k === 'out' || state.mode === 'quote') jobs.push({ f: f, r: r, k: k }); }); }); });
     return jobs.reduce(function (p, j) { return p.then(function () { return new Promise(function (res) {
-      var t = j.r[j.k], t0 = Math.max(0, t - 1);
-      cpm.execFile(FF, ['-v', 'error', '-ss', String(t0), '-t', '2', '-i', j.f, '-vn', '-ac', '1', '-ar', '8000', '-f', 's16le', '-'], { encoding: 'buffer', maxBuffer: 1 << 22 }, function (e, so) {
+      var t = j.r[j.k], Q = state.mode === 'quote' && K.tight, t0 = Math.max(0, t - (Q ? 1.5 : 1));
+      cpm.execFile(FF, ['-v', 'error', '-ss', String(t0), '-t', Q ? '3.5' : '2', '-i', j.f, '-vn', '-ac', '1', '-ar', '8000', '-f', 's16le', '-'], { encoding: 'buffer', maxBuffer: 1 << 22 }, function (e, so) {
         if (!e && so && so.length > 1600) {
           var pcm = new Int16Array(so.buffer, so.byteOffset, Math.floor(so.length / 2)), n = K.snap(K.levels(pcm, 8000), t0, t, j.k);
-          if (n !== t && (j.k === 'in' ? n < j.r.out - 1.5 : n > j.r['in'] + 1.5)) { log('✂️ ' + AJBase(j.f) + ': ' + (j.k === 'in' ? 'البداية' : 'النهاية') + ' ' + t + 'ث ← ' + n + 'ث (في سكتة، مش في نص كلمة)'); j.r[j.k] = n; }
+          if (Q) { var m = K.tight(K.levelsAt(pcm, 8000, 0.02), t0, 0.02, n, j.k, { look: 3 });  if (j.k === 'in' ? m < j.r.out - 1.5 : m > j.r['in'] + 1.5) n = m; }
+          if (n !== t && (j.k === 'in' ? n < j.r.out - 1.5 : n > j.r['in'] + 1.5)) { log('✂️ ' + AJBase(j.f) + ': ' + (j.k === 'in' ? 'البداية' : 'النهاية') + ' ' + t + 'ث ← ' + n + (Q ? (j.k === 'in' ? 'ث (على أول كلمة)' : 'ث (بعد آخر كلمة)') : 'ث (في سكتة، مش في نص كلمة)')); j.r[j.k] = n; }
         }
         res();
       });

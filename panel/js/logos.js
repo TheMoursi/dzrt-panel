@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.2 */
+/* DZRT - AJA 1.0.3 */
 (function (root) {
   'use strict';
   var W = 270, FPS = 4, WIN = 10;
@@ -61,11 +61,13 @@
       function q(fn, p) { var v = f.all.map(fn).sort(function (x, y) { return x - y; }); return v[Math.min(v.length - 1, Math.floor(p * v.length))]; }
       var x0 = q(function (b) { return b.x; }, 0.15), y0 = q(function (b) { return b.y; }, 0.15), x1 = q(function (b) { return b.x + b.w; }, 0.85), y1 = q(function (b) { return b.y + b.h; }, 0.85);
       var b = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
-      return { x: x0, y: y0, w: b.w, h: b.h, from: f.from, to: f.to, seen: f.seen, overlay: overlay(b), sure: wins >= 3 && f.seen >= wins * 0.4 && wins >= still && overlay(b) };
+      var span = (f.w1 || f.w0) - f.w0 + 1, line = textLine(b) && (b.y + b.h > 0.8 || b.y < 0.2) && f.seen >= 3 && f.seen / span >= 0.75;
+      return { x: x0, y: y0, w: b.w, h: b.h, from: f.from, to: f.to, seen: f.seen, overlay: overlay(b), sure: wins >= 3 && wins >= still && overlay(b) && (f.seen >= wins * 0.4 || line) };
     });
     return { logos: logos, windows: wins, still: still };
   }
   function overlay(b) { var edge = b.x < 0.15 || b.x + b.w > 0.85 || b.y < 0.15 || b.y + b.h > 0.85, text = b.h <= 0.065 && b.w / Math.max(b.h, 1e-6) >= 3; return edge || text; }
+  function textLine(b) { return b.h <= 0.09 && b.w >= 0.25 && b.w / Math.max(b.h, 1e-6) >= 4; }
   function cover(b) {
     var w = b.w + 2 * Math.max(0.03, b.h * 0.5), h = b.h + 2 * Math.max(0.018, b.h * 0.35), sh = Math.min(w, h);
     var o = { cx: b.x + b.w / 2, cy: b.y + b.h / 2, w: Math.min(1.2, w), h: Math.min(1.2, h), feather: Math.round(5 + 15 * Math.min(1, Math.max(0, (sh - 0.1) / 0.4))), round: 100 };
