@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.3 */
+/* DZRT - AJA 1.0.4 */
 var AJTL = (function () {
   var TAT = 'ـ', TOL = 1;
   var G = { width: 1080, height: 1920, cx: 540, bottom: 1380, maxBar: 826, bar: 126, gap: 14, inX: 60, inY: 6, logoGap: 33, font: 80 };

@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.3 */
+/* DZRT - AJA 1.0.4 */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -837,7 +837,7 @@
     if ($('optReferral').checked && cfg.referral) chain = chain.then(function () {
       var rows = readJSON(ownLedger(), []).filter(function (x) { return x.kind === 'referral'; });
       REF_LEDGERS.forEach(function (f) { rows = rows.concat(readJSON(f, []).map(function (x) { return { type: x.ref, pos: x.pos, t: (+x.t || 0) * (x.t < 1e12 ? 1000 : 1) }; })); });
-      var dir = window.AJPlat.win ? nreq('path').join(nreq('process').env.APPDATA || '', 'Adobe', 'Common', 'Motion Graphics Templates') : nreq('path').join(window.AJPlat.home, 'Library', 'Application Support', 'Adobe', 'Common', 'Motion Graphics Templates'), menus = {};
+      var dir = refDir(), menus = {};
       var noSource = !srcHandle() && !(state.links || []).some(function (l) { return l.source && !P.isAgency(l.source, cfg.agencies) && P.cleanHandle(l.source); });
       var has = function (m, item) { var f = nreq('path').join(dir, m); if (!(f in menus)) menus[f] = window.AJPlat.exists(f) ? mogrtMenu(f) : null; return !!menus[f] && X.menuIndex(menus[f], item) >= 0; };
       var ref = X.pickReferral(rows, state.mode, '', { noSource: noSource, has: has, ident: state.ident });
@@ -927,7 +927,7 @@
     state.hookDone = true; status('بحط الهوك...', 'run');
     return H.call('ajHook', { 'in': state.hook['in'], out: state.hook.out, shutter: cfg.shutterSfx || SHUTTER }).then(function (r) { (r.log || []).forEach(function (l) { log(l); }); });
   }
-  function refDir() { return window.AJPlat.win ? nreq('path').join(nreq('process').env.APPDATA || '', 'Adobe', 'Common', 'Motion Graphics Templates') : nreq('path').join(window.AJPlat.home, 'Library', 'Application Support', 'Adobe', 'Common', 'Motion Graphics Templates'); }
+  function refDir() { if (cfg.refDir && window.AJPlat.exists(cfg.refDir)) return cfg.refDir; return window.AJPlat.win ? nreq('path').join(nreq('process').env.APPDATA || '', 'Adobe', 'Common', 'Motion Graphics Templates') : nreq('path').join(window.AJPlat.home, 'Library', 'Application Support', 'Adobe', 'Common', 'Motion Graphics Templates'); }
   function setIdent(id, apply) {
     id = id === 'main' ? 'main' : 'now'; var was = state.ident || 'now'; state.ident = id; if ($('fIdent')) $('fIdent').value = id;
     if (!apply || !(state.madeId || state.seqId)) return Promise.resolve();

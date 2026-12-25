@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.3 */
+/* DZRT - AJA 1.0.4 */
 (function (root) {
   'use strict';
   var W = { face: 2, people: 1.2, fire: 4, obj: 1.3, att: 1, motion: 1.5 }, ZOOMS = [1, 1.15, 1.3, 1.5];

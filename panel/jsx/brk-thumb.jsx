@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.3 */
+/* DZRT - AJA 1.0.4 */
 var BK = {};
 function ajBrkPhoto(enc) {
   var off = [], seq = null, was = null;

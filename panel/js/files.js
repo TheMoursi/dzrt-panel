@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.3 */
+/* DZRT - AJA 1.0.4 */
 (function (root) {
   'use strict';
   var AUDIO = /\.(wav|mp3|m4a|aac|aif|aiff)$/i;
@@ -29,18 +29,33 @@
     if (dirty) try { fs.writeFileSync(cacheFile, JSON.stringify(cache)); } catch (e) {}
     return tracks.length ? { tracks: tracks } : null;
   }
+  var REFS = ['AJ_Now_Box', 'AJ_Now_Vertical', 'AJ_Box', 'AJ_Vertical'].map(function (n) { return n + ' شاهد البث الحي.mogrt'; });
+  function referrals(req, dir) {
+    var fs = req('fs'), path = req('path'), level = dir ? [dir] : [];
+    for (var d = 0; d < 4 && level.length; d++) {
+      var next = [];
+      for (var i = 0; i < level.length; i++) {
+        if (REFS.some(function (n) { return fs.existsSync(path.join(level[i], n)); })) return level[i];
+        try { fs.readdirSync(level[i], { withFileTypes: true }).forEach(function (e) { if (e.isDirectory() && e.name.charAt(0) !== '.') next.push(path.join(level[i], e.name)); }); } catch (e) {}
+      }
+      level = next.slice(0, 200);
+    }
+    return '';
+  }
   root.DZLibrary = library;
-  if (typeof document === 'undefined') { module.exports = { library: library, key: key }; return; }
+  if (typeof document === 'undefined') { module.exports = { library: library, key: key, referrals: referrals }; return; }
   var $ = function (id) { return document.getElementById(id); }, PL = root.AJPlat, S = root.AJRawSettings, TH = root.DZBrkThumb, D = root.AJDownloader, SY = root.AJSync;
   if (!PL || !$('dzFiles')) return;
   var cfg = S.cfg;
   function viaInput(id) { return { get: function () { return $(id).value; }, set: function (v) { $(id).value = v; $(id).onchange(); } }; }
   function viaCfg(k) { return { get: function () { return cfg[k] || ''; }, set: function (v) { cfg[k] = v; S.store(); } }; }
+  var nreq = root.cep_node && root.cep_node.require || (typeof require !== 'undefined' ? require : null);
   var ITEMS = [
     { name: 'فولدر التصدير', note: 'الفيديو والثامب بيتحطوا فيه بالشهر واليوم', folder: true, io: viaInput('thRoot') },
     { name: 'قالب ثامب الخام', note: 'ملف PSD', ext: ['psd'], io: viaInput('thPsd') },
     { name: 'قالب ثامب العاجل', note: 'ملف PSD', ext: ['psd'], io: { get: function () { return TH ? TH.cfg.psd : ''; }, set: function (v) { TH.cfg.psd = v; TH.save(); } } },
     { name: 'فولدر المزيكا', note: 'البانل بيختار منه، ومش بيكرر تراك في نفس اليوم', folder: true, io: viaCfg('musicDir') },
+    { name: 'فولدر الإحالات', note: 'لو مش متحدد بياخدها من موجرتات بريمير', folder: true, soft: true, find: function (p) { return referrals(nreq, p); }, miss: 'مفيهوش موجرتات «شاهد البث الحي»', io: viaCfg('refDir') },
     { name: 'موجرت تحذير المشاهد الحساسة', note: 'اختياري', ext: ['mogrt'], soft: true, io: viaCfg('warning') },
     { name: 'صوت الشاتر للهوك', note: 'اختياري', ext: ['mp3', 'wav'], soft: true, io: viaCfg('shutterSfx') }
   ];
@@ -50,13 +65,13 @@
   }
   function pick(it) {
     var r = null; try { r = root.cep.fs.showOpenDialogEx(false, !!it.folder, 'اختار ' + it.name, null, it.ext || []); } catch (e) {}
-    var p = r && r.data && r.data[0]; if (!p) return; it.io.set(PL.native(PL.fromURL(p))); draw();
+    var p = r && r.data && r.data[0]; if (!p) return; p = PL.native(PL.fromURL(p)); it.io.set(it.find && it.find(p) || p); draw();
   }
   function draw() {
     var box = $('dzFiles'), miss = 0; box.innerHTML = '';
     ITEMS.forEach(function (it) {
-      var v = it.io.get(), ok = v && PL.exists(v), row = document.createElement('div'), tx = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'), go = document.createElement('button');
-      row.className = 'dzRow ' + (ok ? 'ok' : it.soft ? '' : 'bad'); b.textContent = it.name; s.className = 'dimTx'; s.textContent = ok ? PL.path.basename(v) : v ? 'مش موجود: ' + v : 'مش متحدد · ' + it.note; s.title = v || '';
+      var v = it.io.get(), there = v && PL.exists(v), ok = there && (!it.find || !!it.find(v)), row = document.createElement('div'), tx = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'), go = document.createElement('button');
+      row.className = 'dzRow ' + (ok ? 'ok' : it.soft ? '' : 'bad'); b.textContent = it.name; s.className = 'dimTx'; s.textContent = ok ? PL.path.basename(v) : there ? it.miss : v ? 'مش موجود: ' + v : 'مش متحدد · ' + it.note; s.title = v || '';
       go.className = 'btn ghost sm'; go.textContent = ok ? 'غيّر' : 'اختار'; go.onclick = function () { pick(it); };
       tx.appendChild(b); tx.appendChild(s); row.appendChild(tx); row.appendChild(go); box.appendChild(row); if (!ok && !it.soft) miss++;
     });

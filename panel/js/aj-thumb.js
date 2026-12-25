@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.3 */
+/* DZRT - AJA 1.0.4 */
 (function (root) {
   'use strict';
   var MAX = 5e6, NODEF = { text: '', kash: true, plats: ['aj_now'], program: '' };

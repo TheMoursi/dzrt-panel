@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.3 */
+/* DZRT - AJA 1.0.4 */
 var AJ = AJ || {};
 AJ.str = function (v) {
   if (typeof JSON !== 'undefined' && JSON.stringify) return JSON.stringify(v);
