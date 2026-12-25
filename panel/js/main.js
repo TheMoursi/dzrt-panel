@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.4 */
+/* DZRT - AJA 1.0.5 */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -239,6 +239,7 @@
     status(d.temp ? 'الملف اتقرا' : 'اتقرا بس ناقص العنوان المؤقت', d.temp ? 'ok' : 'warn');
     renderAll(); go(2);
     guess.forEach(function (x) { log('⚠️ ' + (x.speaker !== undefined ? state.speaker.all[x.speaker].name : 'متحدث') + ': كلامه ملوش تايم كود، قدّرته ' + fmtT(x.in) + ' → ' + fmtT(x.out) + '. راجعه، أو اكتب التايم كود قبل كلامه في النص واقرأ تاني'); });
+    if (d.nameFromNotes) log('👤 اسم المتحدث كان في الملاحظات: ' + d.name + ' · ' + d.nameTitle + ' (هينزل بموجرت الاسم والصفة)');
     aiReview(raw, d);
     if (window.AJLearn) { var sc = AJLearn.show(raw, d, state.mode === 'quote'); if (sc && sc.line) status(sc.line, 'warn'); }
   }
@@ -840,7 +841,7 @@
       var dir = refDir(), menus = {};
       var noSource = !srcHandle() && !(state.links || []).some(function (l) { return l.source && !P.isAgency(l.source, cfg.agencies) && P.cleanHandle(l.source); });
       var has = function (m, item) { var f = nreq('path').join(dir, m); if (!(f in menus)) menus[f] = window.AJPlat.exists(f) ? mogrtMenu(f) : null; return !!menus[f] && X.menuIndex(menus[f], item) >= 0; };
-      var ref = X.pickReferral(rows, state.mode, '', { noSource: noSource, has: has, ident: state.ident });
+      var ref = X.pickReferral(rows, state.mode, X.referralWithName(state.mode, state.speaker), { noSource: noSource, has: has, ident: state.ident });
       var file = nreq('path').join(dir, ref.mogrt); if (!window.AJPlat.exists(file)) { log('⚠️ موجرت الإحالة مش موجود: ' + file); return; }
       var menu = mogrtMenu(file), idx = menu ? X.menuIndex(menu, ref.item) : 0; if (idx < 0) idx = 0;
       return H.call('ajReferral', { seqId: seqId, mogrt: file, index: idx, start: from + ref.start, secs: 8, label: ref.name + (state.ident === 'main' ? ' · أزرق' : ' · أحمر') }).then(function (x) {
@@ -920,7 +921,7 @@
     var sp = state.speaker || {};
     if (state.mode !== 'raw' || !sp.name || state.nameDone) return Promise.resolve();
     state.nameDone = true;
-    return H.call('ajRawName', { seqId: state.madeId || state.seqId || '', name: sp.name, title: sp.title || '', secs: 5.03, color: state.ident === 'main' ? 1 : 0 }).then(function (r) { (r.log || []).forEach(function (l) { log(l); }); });
+    return H.call('ajRawName', { seqId: state.madeId || state.seqId || '', name: sp.name, title: sp.title || '', secs: 5.03, lift: 194 / 1920, color: state.ident === 'main' ? 1 : 0 }).then(function (r) { (r.log || []).forEach(function (l) { log(l); }); });
   }
   function addHook() {
     if (!state.hook || state.hookDone || state.links.length !== 1) return Promise.resolve();

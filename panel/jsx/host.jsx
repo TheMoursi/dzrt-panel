@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.4 */
+/* DZRT - AJA 1.0.5 */
 var AJ = AJ || {};
 AJ.str = function (v) {
   if (typeof JSON !== 'undefined' && JSON.stringify) return JSON.stringify(v);
@@ -528,6 +528,12 @@ function ajRawName(enc) {
     var ps = AJ.params(c), tx = AJ.ofKind(ps, 'text'), pn = AJ.find(ps, 'text', ['الإسم', 'الاسم', 'اسم']) || tx[0], pt = AJ.find(ps, 'text', ['الصفة', 'الصفه', 'التايتل', 'المنصب']) || (tx[1] !== pn ? tx[1] : null), col = AJ.find(ps, 'number', ['اللون']);
     if (pn) AJ.setText(pn, a.name); if (pt) AJ.setText(pt, a.title || '');
     if (col) col.p.setValue(a.color || 0, true);
+    if (a.lift) try {
+      var mo = AJ.compOf(c, 'AE.ADBE Motion'), po = null;
+      for (var q = 0; mo && q < mo.properties.numItems; q++) if (mo.properties[q].displayName === 'Position') po = mo.properties[q];
+      var v0 = po && po.getValue(), px = v0 && (v0[0] > 1.5 || v0[1] > 1.5), SZ = AJ.seqSize(seq);
+      if (po && !po.isTimeVarying()) po.setValue([v0[0], v0[1] - (px ? a.lift * (SZ ? SZ.h : 1920) : a.lift)], true); else log.push('⚠️ مقدرتش أرفع الاسم فوق الموقع، ارفعه بإيدك');
+    } catch (e9) { log.push('⚠️ مقدرتش أرفع الاسم فوق الموقع، ارفعه بإيدك'); }
     log.push('🪪 الاسم: ' + a.name + (a.title ? ' / ' + a.title : '') + ' على V' + (vi + 1) + ' من ' + st.toFixed(2) + ' لـ ' + en.toFixed(2) + 'ث');
     return AJ.str({ ok: true, log: log, v: vi + 1, start: st, end: en });
   } catch (e) { log.push('❌ الاسم: ' + String(e.message || e)); return AJ.str({ ok: false, log: log }); }

@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.4 */
+/* DZRT - AJA 1.0.5 */
 .steps { grid-template-columns: repeat(5, 1fr); padding-inline: 2px; }
 .thTop { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; }
 #thPrev { width: 112px; height: 199px; border-radius: 8px; overflow: hidden; background: #000; border: 1px solid var(--hair); display: grid; place-items: center; font-size: 11px; color: var(--faint); } #thPrev img { width: 100%; height: 100%; object-fit: cover; }

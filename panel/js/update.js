@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.4 */
+/* DZRT - AJA 1.0.5 */
 (function (root) {
   'use strict';
   var REPO = 'TheMoursi/dzrt-panel', BASE = 'https://github.com/' + REPO + '/releases/latest/download/', ID = 'com.dzrt.panel';

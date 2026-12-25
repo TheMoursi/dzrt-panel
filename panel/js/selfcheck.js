@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.4 */
+/* DZRT - AJA 1.0.5 */
 (function (root) {
   'use strict';
   var P = typeof window === 'undefined' ? require('./parser.js') : root.AJParser;
@@ -106,6 +106,7 @@
       if (/(يمين|يسار|شمال)\s+(ثم|وبعد|وبعدين|بعدين|و)/.test(P.norm(l))) set('timing', 'unsure', 'ترتيب فيديوهات البوست مكتوب ومتقريش: ' + l);
       if (/(^|\s)@\w{3,}/.test(l)) set('source', 'unsure', 'سطر فيه حساب محدش أخده: ' + l);
     });
+    if (d.nameFromNotes && !d.nameSeen) set('notes', 'unsure', 'الاسم اتاخد من الملاحظات: ' + d.name + '، راجعه');
     var near = nearest(text), fresh = near.d > ((SH && SH.limit) || 1);
     if (fresh) flags.push({ field: 'shape', why: 'شكل البريف جديد' });
     var unsure = Object.keys(F).filter(function (f) { return F[f].state === 'unsure'; });

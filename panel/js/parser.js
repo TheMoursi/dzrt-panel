@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.4 */
+/* DZRT - AJA 1.0.5 */
 (function (root) {
   'use strict';
   var LABELS = [
@@ -208,6 +208,23 @@
         text: x.lines.join(' ').replace(/\s+/g, ' ').trim() };
     });
     return allBlocks ? res : res.filter(function (x) { return x.lines.length; });
+  }
+  var ROLE = /^(?:نايب|نايب|مساعد|وكيل|القايم|رييس|رييسه|وزير|وزيره|قايد|قايده|متحدث|متحدثه|ناطق|ناطقه|مدير|مديره|سفير|سفيره|محافظ|والي|حاكم|عضو|عضوه|امين|امينه|زعيم|زعيمه|مبعوث|مبعوثه|مندوب|مندوبه|مفوض|مفوضه|مستشار|مستشاره|باحث|باحثه|محلل|محلله|خبير|خبيره|كاتب|كاتبه|صحفي|صحفيه|صحافي|صحافيه|مراسل|مراسله|طبيب|طبيبه|ممرض|ممرضه|محام|محامي|محاميه|نازح|نازحه|مواطن|مواطنه|ناشط|ناشطه|شاهد عيان|شاهده عيان|عمده|ملك|ملكه|امير|اميره|مفتي|شيخ|بابا|مرشد|منسق|منسقه|مسوول|مسووله|مسيول|استاذ|استاذه|نقيب|ضابط|جندي|اسير|اسيره|والد|والده|شقيق|شقيقه|ابن|ابنه|زوج|زوجه|مرشح|مرشحه|سياسي|سياسيه|نايبه|سيناتور|دبلوماسي|دبلوماسيه)(?=\s|$)/;
+  var NOT_NAME = /(?:^|\s)(?:[وبلف]?(?:ال)?(?:فيديو|فيديوهات|مقطع|مقاطع|صوت|موسيقي|موسيقي|مزيكا|بلور|تمويه|لقطه|لقطات|لقطه|مشهد|مشاهد|صوره|صوره|صور|مصدر|عنوان|ثامب|ثامبنيل|ترجمه|ترجمه|رابط|لوجو|زوم|هوك|تايتل|اسم|كابشن|تاريخ|موقع|ثانيه|ثانيه|دقيقه|دقيقه|كامل|كاملا|فقط|مناسبه|مناسبه|هنا|هذا|هذه|اول|اخر|خلفيه|خلفيه)|من|في|الي|عن|مع|كل|قبل|بعد|ثم|بدون|نضع|وضع|اضافه|اضافه|يرجي|برجاء|ناخد|ناخذ|نستخدم|استخدام|التركيز|تركيز|ظهور|عمل|حذف|قص|نخلي|لا|بلاش)(?=\s|$)/;
+  var DOING = /(?:^|\s)(?:و?(?:يظهر|تظهر|يتحدث|تتحدث|يقول|تقول|يتكلم|نضع|نحط|نستخدم|ناخد|ناخذ|نخلي|يرجي|برجاء|نبدا|بلور|هوك|موسيقي|موسيقي)|(?:ال)?فيديو)(?=\s|$)/;
+  var RANK = /^(?:اللواء|العميد|العقيد|الفريق|المقدم|الرايد|النقيب|الملازم|المشير|الجنرال|الدكتور|الدكتوره|المهندس|المهندسه|الاستاذ|الاستاذه|الشيخ|السيد|السيده|الحاج|الحاجه|الاب|القس|المطران|الامير|الاميره|البروفيسور|الملا)$/;
+  function notesSpeaker(notes) {
+    var L = String(notes || '').split('\n').map(function (l) { return l.trim(); });
+    function flat(s) { return norm(s).replace(/\s+/g, ' ').trim(); }
+    function odd(s) { return /[0-9٠-٩:/@#؟!]|https?/.test(s) || isNote(s); }
+    function nameOk(s) { var n = flat(s), ww = n.split(' '), w = ww.length; if (/(^|\s)على(\s|$)/.test(s) || (/^ال/.test(ww[0]) && /^ال/.test(ww[1] || '') && !RANK.test(ww[0]))) return false; return w >= 2 && w <= 5 && /^[\u0621-\u065F\u0670-\u06D3.\-\s]+$/.test(s) && !odd(s) && !NOT_NAME.test(n) && !ROLE.test(n.replace(/^ال/, '')); }
+    function roleOk(s) { var n = flat(s); return n.split(' ').length <= 16 && !odd(s) && !DOING.test(n) && ROLE.test(n.replace(/^ال/, '')); }
+    for (var i = 0; i < L.length; i++) {
+      var one = /^(.+?)\s*(?:\s[-–—|]\s|[،,])\s*(.+)$/.exec(L[i]);
+      if (one && nameOk(one[1]) && roleOk(one[2])) return { name: one[1].trim(), title: one[2].trim(), rest: L.filter(function (x, k) { return k !== i; }).join('\n').trim() };
+      if (i + 1 < L.length && nameOk(L[i]) && roleOk(L[i + 1])) return { name: cleanLine(L[i]), title: cleanLine(L[i + 1]), rest: L.filter(function (x, k) { return k !== i && k !== i + 1; }).join('\n').trim() };
+    }
+    return null;
   }
   function parseSpeakers(values) {
     var g = [[]];
@@ -423,6 +440,9 @@
       var v = vals.join(s.key === 'notes' || s.key === 'caption' ? '\n' : ' ').trim();
       if (v && !out[s.key]) out[s.key] = v; else if (v && s.sep) out.notes += '\n' + v;
     });
+    var ns = !out.name && !out.speakers.length && notesSpeaker(out.notes);
+    if (ns) { out.name = ns.name; out.nameTitle = ns.title; out.notes = ns.rest; out.nameFromNotes = true;
+      var lastW = norm(ns.name).split(' ').pop(); out.nameSeen = norm([out.caption, out.fixed, out.temp, out.headline, out.thumb, out.youtube].join(' ')).indexOf(lastW) > -1; }
     if (out.headline && !out.temp && !out.fixed) out.temp = out.headline;
     delete out.headline;
     out.subs = parseSubs(subLines);

@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.4 */
+/* DZRT - AJA 1.0.5 */
 (function (root) {
   var STEP = 0.05, WIN = 0.6;
   function snap(db, t0, t, kind) {

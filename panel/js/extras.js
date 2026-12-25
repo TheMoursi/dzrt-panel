@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.4 */
+/* DZRT - AJA 1.0.5 */
 (function (root) {
   'use strict';
   var P = root.AJParser || (typeof require !== 'undefined' ? require('./parser.js') : null);
@@ -79,6 +79,7 @@
   function placeItem(p, ident) { return ident === 'main' ? PLACE[p].item.replace(/^RED_/, 'BLUE_') : PLACE[p].item; }
   var PLACE = { top_right: { k: 'box', item: 'RED_Box_Top Right', name: 'فوق يمين (Box)' }, right: { k: 'vert', item: 'RED_Vertical Right', name: 'يمين (Vertical)' }, left: { k: 'vert', item: 'RED_Vertical Left', name: 'شمال (Vertical)' } };
   var REF = { top_right: { mogrt: TYPES_REF.now.box, item: PLACE.top_right.item, name: PLACE.top_right.name }, right: { mogrt: TYPES_REF.now.vert, item: PLACE.right.item, name: PLACE.right.name } };
+  function referralWithName(mode, sp) { return mode === 'raw' && sp && sp.name ? 'top_right' : ''; }
   function pickReferral(rows, mode, force, opt) {
     opt = opt || {};
     rows = (rows || []).map(function (r) { return { type: r.type || r.ref || 'now', pos: r.pos, t: +r.t || 0 }; }).sort(function (a, b) { return a.t - b.t; });
@@ -182,7 +183,7 @@
     flush();
     return out;
   }
-  var api = { mergeCovers: mergeCovers, TYPES: TYPES, storyType: storyType, musicDecision: musicDecision, wantsMute: wantsMute, wantsSound: wantsSound, pickTrack: pickTrack, musicDb: musicDb, levelValue: levelValue, pickReferral: pickReferral, placeItem: placeItem, TYPES_REF: TYPES_REF, actionLow: actionLow, wantsWarning: wantsWarning, warnPlan: warnPlan, menuIndex: menuIndex, REF: REF, vband: vband, skyline: skyline, topOk: topOk, ZOOM: ZOOM };
+  var api = { referralWithName: referralWithName, mergeCovers: mergeCovers, TYPES: TYPES, storyType: storyType, musicDecision: musicDecision, wantsMute: wantsMute, wantsSound: wantsSound, pickTrack: pickTrack, musicDb: musicDb, levelValue: levelValue, pickReferral: pickReferral, placeItem: placeItem, TYPES_REF: TYPES_REF, actionLow: actionLow, wantsWarning: wantsWarning, warnPlan: warnPlan, menuIndex: menuIndex, REF: REF, vband: vband, skyline: skyline, topOk: topOk, ZOOM: ZOOM };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.AJExtras = api;
 })(typeof window !== 'undefined' ? window : this);

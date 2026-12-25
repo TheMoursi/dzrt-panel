@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.4 */
+/* DZRT - AJA 1.0.5 */
 (function (root) {
   'use strict';
   var R = '#D91615', O = '#EF6E1F', GR = '#00C298', B = '#1046E5';
