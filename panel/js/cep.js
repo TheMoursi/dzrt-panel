@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.5 */
+/* DZRT - AJA 1.0.6 */
 (function () {
   'use strict';
   var cep = window.__adobe_cep__;

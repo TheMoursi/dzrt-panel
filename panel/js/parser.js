@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.5 */
+/* DZRT - AJA 1.0.6 */
 (function (root) {
   'use strict';
   var LABELS = [
@@ -53,10 +53,13 @@
     var k = keyOf(n), m;
     if (!k && (m = head.match(/^([^()]+)\(([^()]*)\)\s*$/)) && (k = keyOf(norm(m[1])))) return { key: k, rest: rest, hint: m[2].trim() };
     if (!k && n.indexOf(' / ') > 0) { m = n.split(' / ').map(keyOf); if (m[0] && m.every(function (x) { return !x || x === m[0]; })) k = m[0]; }
+    if (!k && (m = /^(?:ال)?(موقع|مكان|لوكيشن|مصدر|حساب)\s*(?:رقم\s*)?([0-9٠-٩]{1,2})$/.exec(n))) return { key: /مصدر|حساب/.test(m[1]) ? 'source' : 'location', rest: rest, num: true };
     return k ? { key: k, rest: rest } : null;
   }
+  var TITLE_KEY = /^(?:ال)?(?:عنوان|استون|اسطون)\s+(?:ال)?(?:(موقت|مبديي|افتتاحي)|ثابت|مثبت)$/;
   function keyOf(n) {
     for (var i = 0; i < LABEL_INDEX.length; i++) if (n === LABEL_INDEX[i].n) return LABEL_INDEX[i].key;
+    var tk = TITLE_KEY.exec(n); if (tk) return tk[1] ? 'temp' : 'fixed';
     for (i = 0; i < USER_LABELS.length; i++) if (n === USER_LABELS[i].n) return USER_LABELS[i].key;
     return null;
   }
@@ -85,6 +88,7 @@
   var NOTE_LINES = [
     /^(?:(?:ن|ي|ت)?(?:خلي|خليه|خليها|ثبت|ثبته|سيب|سيبه|فضل|ظهر|كون|ستمر|ظل)|تثبيت|ظهور|اظهار|ابقاء|يتم تثبيت)(?:\s+\S+){0,4}\s+(?:طول|طوال|مده)\s+(?:مده\s+)?(?:كل\s+)?(?:ال)?فيديو$/,
     /^(?:طول|طوال)\s+(?:مده\s+)?(?:ال)?فيديو$/,
+    /^(?:(?:ن|ي|ت)?(?:خلي|ثبت|سيب|فضل|ظهر|ستمر|ظل)(?:ه|ها|هم|هما)?|تثبيت|تثبيتها|تثبيته)(?:\s+\S+){0,2}\s+(?:ل|لل|الي |حتي |لحد |لغايه )(?:ال)?(?:نهايه|اخر)(?:\s+(?:ال)?(?:ماده|فيديو|مقطع))?$/,
     /^(?:(?:ن|ي|ت)?(?:خلي|سيب|علي|رفع|خفض|وطي|كتم)|ارفع|اخفض|اكتم|الحفاظ علي|الابقاء علي|من غير|بدون|مع)\s+(?:ال)?صوت(?:\s+(?:ال)?(?:طالع|عالي|واطي|طبيعي|اصلي|شغال|كامل|زي ما هو))?$/,
     /^(?:كلم(?:ه|تان|تين|ات)|\d+\s*كلم\S*)\s+(?:لكل|في|ف)\s*(?:ال)?سطر$/
   ];
@@ -264,8 +268,37 @@
   function looksLikeDate(s) {
     return /\d{1,2}\s*(يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر)|\d{1,2}[\/\.-]\d{1,2}[\/\.-]\d{2,4}/.test(s);
   }
+  var GENERIC = /^[\s\-–•|:：()\[\]]*(?:(?:ال)?(?:فيديو|مقطع|رابط|لينك|مصدر الفيديو|تحميل|هنا|اضغط هنا|link|video|here)(?:ات|هات)?)(?:\s*(?:رقم\s*)?(?:[0-9٠-٩]{1,2}|(?:ال)?(?:اول|ثاني|تاني|ثالث|تالت|رابع|خامس)))?(?:\s+(?:ال)?(?:فيديو|مقطع))?[\s\-–|:：()\[\]]*$/i;
+  function unwrapUrl(u) {
+    var m = /^https?:\/\/(?:www\.)?google\.[a-z.]+\/url\?(?:.*&)?(?:q|url)=([^&]+)/i.exec(u); if (m) try { u = decodeURIComponent(m[1]); } catch (e) {}
+    return u;
+  }
+  function keyAt(s) { var k = ''; s.split(/\n|\t/).forEach(function (l) { l = tidy(l); var b = l && !/https?:/i.test(l) && labelOf(l); if (b && b.key !== '_skip' && b.key !== '_header') k = b.key; }); return k; }
+  function wantsUrl(name, before) { if (GENERIC.test(norm(name))) return true; var k = keyAt(before); return k === 'links' || k === 'subs'; }
+  function addLinks(text, anchors) {
+    var s = String(text || ''), at = 0, list = [];
+    (anchors || []).forEach(function (a) {
+      var u = unwrapUrl(String(a.url || '').trim()), p = list[list.length - 1]; if (!/^https?:\/\//i.test(u)) return;
+      if (p && p.url === u && a.joined) p.text += a.text; else list.push({ text: String(a.text || ''), url: u });
+    });
+    list.forEach(function (a) {
+      var flat = s.replace(/[\u00a0\u202f]/g, ' '), t = a.text.replace(/[\u00a0\u202f]/g, ' ').replace(/^\s+|\s+$/g, ''); if (!t) return;
+      var i = flat.indexOf(t, at); if (i < 0) return;
+      at = i + t.length;
+      if (/https?:|www\.|\.(?:com|net|org|me|be)\//i.test(t) || s.indexOf(a.url) > -1 || !wantsUrl(t, s.slice(0, i))) return;
+      s = s.slice(0, at) + ' ' + a.url + ' ' + s.slice(at).replace(/^ /, ''); at += a.url.length + 2;
+    });
+    return s;
+  }
+  function unMark(s) {
+    if (s.indexOf('](') < 0) return s;
+    return s.replace(/\[([^\]\n]*)\]\(\s*<?(https?:\/\/[^\s)>]+)>?\s*\)/g, function (all, name, url, i) {
+      name = name.trim(); if (!name || /^https?:/i.test(name)) return url;
+      return wantsUrl(name, s.slice(0, i)) ? name + ' ' + url : name;
+    });
+  }
   function decode(text) {
-    return String(text || '').normalize('NFC').replace(/\r/g, '').replace(/&#34;|&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+    return unMark(String(text || '').normalize('NFC').replace(/\r/g, '')).replace(/&#34;|&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
       .replace(/(^|[\s(])((?:www\.|m\.)?(?:youtube\.com|youtu\.be|x\.com|twitter\.com|instagram\.com|tiktok\.com|facebook\.com|fb\.watch|t\.me)\/\S+)/gi, '$1https://$2');
   }
   function tidy(l) { return l.replace(/[\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').replace(/[\u00a0\u2000-\u200a\u202f\u3000]/g, ' ').trim(); }
@@ -383,7 +416,7 @@
       if (lab && lab.key === '_header') { if (cur) cur.header = true; if (lab.rest && cur) cur.values.push(lab.rest); return; }
       if (cur && cur.key === 'notes' && !cur.values.length && norm(l) === 'عامه') return;
       if (lab) {
-        cur = { key: lab.key, values: [] }; segs.push(cur);
+        cur = { key: lab.key, values: [], num: !!lab.num }; segs.push(cur);
         if (lab.hint) moved.push(lab.hint);
         if (lab.rest) cur.values.push(lab.rest);
         return;
@@ -416,6 +449,7 @@
       var nonUrl = vals.filter(function (v) { return !/https?:|t\.me\//i.test(v); });
       if (s.key === 'source' && nonUrl.length > 1 && !out.source) out.sourceList = nonUrl.slice();
       if (s.key === 'source') (out.sourceAll = out.sourceAll || []).push.apply(out.sourceAll, vals.filter(function (v) { return !/https?:|t\.me\//i.test(v); }));
+      if (s.num) { var nk = s.key === 'source' ? 'srcNum' : 'locNum', no = out[nk] = out[nk] || { labels: 0, vals: [] }; no.labels++; no.vals = no.vals.concat(nonUrl); if (s.key === 'location') return; }
       if (s.key === 'date') {
         var d = vals.filter(looksLikeDate)[0] || vals.filter(function (v) { return !/^\s*(?:\d{1,2}:)?\d{1,2}:\d{2}\s*$/.test(v); })[0] || '';
         if (!out.date) out.date = d;
@@ -543,9 +577,24 @@
       else if (out.clips.length === 1 && web.length === 1 && paths.length === 1) web[0].file = p;
       else if (!web.length) out.clips.push({ url: '', file: p, ranges: [] });
     });
+    var onlyF = out.clips.filter(function (x) { return x.file && !x.url; }), onlyW = out.clips.filter(function (x) { return x.url && !x.file; });
+    if (paths.length && onlyF.length === 1 && onlyW.length === 1 && out.clips.length === 2) {
+      var fw = onlyW[0], ff = onlyF[0]; if (!ff.ranges.length && fw.ranges.length) ff.ranges = fw.ranges; ['whole', 'note', 'tcWarn', 'source', 'srcOff', 'mediaOrder'].forEach(function (k) { if (fw[k] && !ff[k]) ff[k] = fw[k]; }); ff.web = fw.url; out.clips = [ff];
+    }
     if (paths.length) out.notes = out.notes.split('\n').filter(function (l) { return !LOCAL_RE.test(l) && !/^\s*(حملتلك|حملت لك|نزلتلك|الفيديو متحمل|الملف)\s*(ال)?(فيديو|ملف)?\s*(هنا|في)?\s*:?\s*$/.test(l); }).join('\n').trim();
     var sl = out.sourceList, sa = out.sourceAll; delete out.sourceList; delete out.sourceAll;
     if (!sl && sa && sa.length > 1) sl = sa;
+    var sn = out.srcNum, ln = out.locNum; delete out.srcNum; delete out.locNum;
+    if (sn && sn.vals.length > 1 && sn.vals.length === sn.labels) {
+      out.source = sn.vals[0]; sl = null;
+      if (sn.vals.length === out.clips.length) out.clips.forEach(function (c, i) { c.source = sn.vals[i]; });
+      else out.numWarn = 'source';
+    } else if (sn && sn.labels > 1 && sn.vals.length) out.numWarn = 'source';
+    if (ln && ln.vals.length && !out.location) {
+      out.location = ln.vals.length > 1 && ln.vals.length !== ln.labels ? ln.vals.join(' ') : ln.vals[0];
+      if (ln.vals.length > 1 && ln.vals.length === ln.labels && ln.vals.length === out.clips.length) out.clips.forEach(function (c, i) { c.location = ln.vals[i]; });
+      else if (ln.labels > 1) { out.numWarn = out.numWarn || 'location'; if (ln.vals.length === ln.labels) out.locations = ln.vals; }
+    }
     if (sl && sl.length === out.clips.length && sl.every(function (x) { return !/\s/.test(x.replace(/^@+/, '')) && !/https?:/i.test(x); })) {
       out.clips.forEach(function (c, i) { c.source = sl[i]; });
       out.source = sl[0];
@@ -631,7 +680,7 @@
       return a.length <= 3 ? words.indexOf(a) > -1 : s.indexOf(a) > -1;
     });
   }
-  var api = { AGENCIES: AGENCIES, isAgency: isAgency, docLines: docLines, labelOf: labelOf, cleanLine: cleanLine, TC_RE: TC_RE, WHOLE_RE: WHOLE_RE, tcToSec: tcToSec, parseDoc: parseDoc, platformOf: platformOf, isManualLink: isManualLink, agencyId: agencyId, matchFile: matchFile, cleanHandle: cleanHandle, SOURCE_ICONS: SOURCE_ICONS, norm: norm, setUserLabels: setUserLabels, USER_KEYS: USER_KEYS };
+  var api = { AGENCIES: AGENCIES, isAgency: isAgency, docLines: docLines, addLinks: addLinks, labelOf: labelOf, cleanLine: cleanLine, TC_RE: TC_RE, WHOLE_RE: WHOLE_RE, tcToSec: tcToSec, parseDoc: parseDoc, platformOf: platformOf, isManualLink: isManualLink, agencyId: agencyId, matchFile: matchFile, cleanHandle: cleanHandle, SOURCE_ICONS: SOURCE_ICONS, norm: norm, setUserLabels: setUserLabels, USER_KEYS: USER_KEYS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.AJParser = api;
 })(typeof window !== 'undefined' ? window : this);

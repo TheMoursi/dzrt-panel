@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.5 */
+/* DZRT - AJA 1.0.6 */
 (function (root) {
   'use strict';
   var P = typeof window === 'undefined' ? require('./parser.js') : root.AJParser;
@@ -65,6 +65,7 @@
       var nt = tcs(d.notes || ''), rr = d.clips[0].ranges || [];
       if (nt.length === 2 && rr.length && (rr.length > 1 || Math.abs(rr[0]['in'] - nt[0]) > 0.05 || Math.abs(rr[rr.length - 1].out - nt[1]) > 0.05)) set('timing', 'unsure', 'الملاحظات فيها القصة من ' + nt[0] + 'ث لـ ' + nt[1] + 'ث والقص متقريش كده');
     }
+    if (d.numWarn) set(d.numWarn, 'unsure', d.numWarn === 'source' ? 'عدد المصادر المرقمة مش زي عدد الفيديوهات' : 'عدد المواقع المرقمة مش زي عدد الفيديوهات');
     var clips = d.clips || [];
     if (!clips.length && !(d.links || []).length) set('links', 'missing', 'مفيش لينك');
     var heads = lines.filter(function (l) { return VHEAD.test(l) && !P.labelOf(l) && words(l.replace(P.TC_RE, '')) <= 5; }).length;
@@ -75,7 +76,7 @@
       if (URL1.test(s)) set('source', 'unsure', 'اسم المصدر فيه لينك');
       else if (tcs(s).length) set('source', 'unsure', 'اسم المصدر فيه توقيت');
       else if (VHEAD.test(s) || /(^|\s)(ال)?(فيديو|مقطع)\s*[0-9٠-٩]/.test(s)) set('source', 'unsure', 'اسم المصدر فيه «فيديو N»');
-      else if (/(^|\s)(ال)?(صوت|مزيكا|موسيقى|موسيقي|كاملا?|كاملاً)(\s|$)/.test(P.norm(s))) set('source', 'unsure', 'اسم المصدر فيه تعليمات للمونتاج');
+      else if (/(^|\s)(ال)?(مزيكا|موسيقى|موسيقي|كاملا?|كاملاً)(\s|$)/.test(P.norm(s)) || /(^|\s)(ال)?صوت(\s*$|\s+(من|الاصلي|اصلي|طالع|عالي|واطي|مكتوم|مقفول|شغال)(\s|$))/.test(P.norm(s))) set('source', 'unsure', 'اسم المصدر فيه تعليمات للمونتاج');
       else if (/\s(?:طول|طوال|كل|كامل|مدة|مده)\s+(?:ال)?(?:فيديو|فيديوهات|مقطع)(?=\s|$)/.test(s)) set('source', 'unsure', 'اسم المصدر فيه «طول الفيديو» (تعليمة مش اسم)');
       else if (/\s(على|علي|في|ع|من|الى|إلى)$/.test(s.trim())) set('source', 'unsure', 'اسم المصدر آخره حرف جر، يمكن اتقطع من تعليمة');
       else if (/\n/.test(s) || words(s) > 6) set('source', 'unsure', 'اسم المصدر طويل، يمكن اتلزق فيه سطر تاني');

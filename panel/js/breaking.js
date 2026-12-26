@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.5 */
+/* DZRT - AJA 1.0.6 */
 (function (root) {
   'use strict';
   var TATWEEL = 'ـ';
@@ -65,9 +65,9 @@
     var words = clean(line).split(' '), S = [];
     words.forEach(function (w, k) {
       var sp = spots(w); if (!sp.length) return;
-      S.push({ k: k, i: sp[0], n: 0, t: WEAK[w] ? 1 : 0 });
+      S.push({ k: k, i: sp[0], n: 0, t: WEAK[w] ? 1 : 0, c: WEAK[w] ? 3 : 0 });
       var far = sp.filter(function (i) { return Math.abs(sp[0] - i) >= 2; });
-      if (far.length) S.push({ k: k, i: far[0], n: 0, t: 1 });
+      if (far.length) S.push({ k: k, i: far[0], n: 0, t: 1, c: 5 });
     });
     function out() {
       return words.map(function (w, k) {
@@ -77,7 +77,7 @@
       }).join(' ');
     }
     for (var g = 0; g < 200 && measure(out()) < target; g++) {
-      var c = S.filter(function (x) { return x.n < (x.t ? 4 : 9); }).sort(function (a, b) { return (a.n + a.t * 3) - (b.n + b.t * 3) || words[b.k].length - words[a.k].length || a.k - b.k; })[0];
+      var c = S.filter(function (x) { return x.n < (x.t ? 4 : 9); }).sort(function (a, b) { return (a.n + a.c) - (b.n + b.c) || words[b.k].length - words[a.k].length || a.k - b.k; })[0];
       if (!c) break;
       c.n++;
       if (measure(out()) > max) { c.n--; break; }
@@ -131,7 +131,7 @@
     if (opts.kash !== false && lines.length > 1) {
       var ws = lines.map(measure), max = opts.box ? safe : Math.max.apply(null, ws);
       lines = lines.map(function (l, i) {
-        if (i === lines.length - 1 && ws[i] < max * 0.75) return l;
+        if (i === lines.length - 1 && (opts.lastPlain || ws[i] < max * 0.75)) return l;
         return opts.box ? complete(l, measure, W * 0.98, W * 0.995) : fill(l, measure, max);
       });
     }
@@ -192,8 +192,8 @@
   var TYPES = {
     plain_img: { label: 'عاجل صورة', seq: 'عاجل صورة', mog: 'عاجل', fields: { body: 'الخبر' }, font: { body: 'AlJazeeraNew-Bold' }, size: 60, min: 50, max: 100, boxH: { body: 366.7 } },
     plain_full: { label: 'عاجل كامل', seq: 'عاجل كامـل', mog: 'عاجل 2', fields: { body: 'نص الخبر' }, font: { body: 'AlJazeeraNew-SemiBold' }, size: 80, min: 60, max: 120, boxH: { body: 595.7 } },
-    src_img: { label: 'عاجل جهة', seq: 'عاجل جهة', mog: 'عاجل جهة', fields: { src: 'الجهة', body: 'نص الخبر' }, font: { src: 'AlJazeeraNew-Medium', body: 'AlJazeeraNew-SemiBold' }, size: 60, min: 50, max: 100, boxH: { body: 215.57, src: 136.6 } },
-    src_full: { label: 'عاجل جهة كامل', seq: 'عاجل جهة كامل', mog: 'عاجل جهة 2', fields: { src: 'الجهة', body: 'نص الخبر' }, font: { src: 'AlJazeeraNew-Medium', body: 'AlJazeeraNew-SemiBold' }, size: 60, min: 60, max: 100, boxH: { body: 471.76, src: 140 } },
+    src_img: { label: 'عاجل جهة', seq: 'عاجل جهة', mog: 'عاجل جهة', fields: { src: 'الجهة', body: 'نص الخبر' }, font: { src: 'AlJazeeraNew-Medium', body: 'AlJazeeraNew-SemiBold' }, size: 60, srcSize: 60, min: 50, max: 100, boxH: { body: 215.57, src: 136.6 } },
+    src_full: { label: 'عاجل جهة كامل', seq: 'عاجل جهة كامل', mog: 'عاجل جهة 2', fields: { src: 'الجهة', body: 'نص الخبر' }, font: { src: 'AlJazeeraNew-Medium', body: 'AlJazeeraNew-SemiBold' }, size: 60, srcSize: 60, min: 60, max: 100, boxH: { body: 471.76, src: 140 } },
     bayan: { label: 'عاجل بيان', seq: 'عاجل بيــان', mog: 'عاجل بيان', fields: { items: ['خبر 1', 'خبر 2', 'خبر 3'] }, font: { items: 'AlJazeeraNew-SemiBold' }, size: 60, max: 60, noSlider: true }
   };
   var SRC_ICONS = ['xAi', 'Video', 'Truth Social', 'Threads', 'FaceBook', 'Twitter X', 'Instagram', 'Youtube', 'TikTok', 'Spotify', 'google podcast', 'Apple', 'Telegram', 'Whatsapp'];
@@ -310,9 +310,10 @@
       var bl = wrap(c.body, mb, safe, true), r = { size: size, bl: bl, mb: mb };
       r.ok = bl.length <= maxLines(bh.body, size) && bl.every(function (l) { return mb(l) <= safe + 0.5; });
       if (c.src !== undefined) {
-        var ms = measurer(sp.font('src'), size), sl = wrap(c.src, ms, safe), sn = maxLines(bh.src, size);
+        var zs = size > base ? size : t.srcSize || size;
+        var ms = measurer(sp.font('src'), zs), sl = wrap(c.src, ms, safe), sn = maxLines(bh.src, zs);
         r.srcOver = sl.length > sn ? sl.slice(sn).join(' ') : '';
-        r.ok = r.ok && sl.length <= maxLines(bh.src, size) && sl.every(function (l) { return ms(l) <= safe + 0.5; });
+        r.ok = r.ok && sl.length <= sn && sl.every(function (l) { return ms(l) <= safe + 0.5; });
       }
       var full = bl.length > 1 ? bl.slice(0, -1) : bl;
       r.fill = full.reduce(function (a, l) { return a + mb(l); }, 0) / (full.length * safe);
@@ -337,7 +338,7 @@
       if (!pick) { pick = d; if (d.srcOver) warn = 'الجهة أطول من البوكس على خط ' + base + ': «' + d.srcOver + '» مش هتبان'; }
     }
     var f = { body: layout(c.body, measurer(sp.font('body'), pick.size), W, { kash: kash, box: true, full: true }) };
-    if (c.src !== undefined) f.src = layout(c.src, measurer(sp.font('src'), pick.size), W, { kash: kash, box: true, tail: false });
+    if (c.src !== undefined) f.src = layout(c.src, measurer(sp.font('src'), t.srcSize || pick.size), W, { kash: kash, box: true, tail: false, lastPlain: true });
     return { size: pick.size, f: f, warn: warn };
   }
   function rebuild() {
@@ -381,7 +382,7 @@
       ta.oninput = function () {
         var c = st.cards[+ta.getAttribute('data-c')], k = ta.getAttribute('data-k');
         var L = k.charAt(0) === 'i' ? c.items[+k.slice(1)] : c.f[k];
-        var font = k.charAt(0) === 'i' ? sp.font('items') : sp.font(k), m = measurer(font, c.size || sp.size);
+        var font = k.charAt(0) === 'i' ? sp.font('items') : sp.font(k), m = measurer(font, k === 'src' && sp.t.srcSize || c.size || sp.size);
         L.lines = ta.value.split('\n'); L.widths = L.lines.map(m); L.edited = true;
         var spans = ta.previousSibling.children;
         L.lines.forEach(function (l, i) { if (spans[i]) { spans[i].textContent = l; spans[i].classList.toggle('over', L.widths[i] > C.W); spans[i].style.setProperty('--w', Math.min(100, L.widths[i] / C.W * 100).toFixed(1) + '%'); } });

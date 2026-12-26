@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.5 */
+/* DZRT - AJA 1.0.6 */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -160,7 +160,22 @@
     try { document.execCommand('paste'); } catch (e) {}
     setTimeout(function () { if ($('docText').value) parse(); }, 60);
   };
-  $('docText').addEventListener('paste', function () { setTimeout(parse, 60); });
+  $('docText').addEventListener('paste', function (e) {
+    try {
+      var cd = e.clipboardData, html = cd && cd.getData('text/html'), txt = cd && cd.getData('text/plain');
+      if (html && txt && /<a\s/i.test(html)) {
+        var as = [].slice.call(new DOMParser().parseFromString(html, 'text/html').querySelectorAll('a[href]')), full = P.addLinks(txt, as.map(function (a, i) {
+          return { text: a.textContent, url: a.getAttribute('href'), joined: i > 0 && a.previousSibling === as[i - 1] };
+        }));
+        if (full !== txt) {
+          e.preventDefault();
+          var ta = $('docText'), s0 = ta.selectionStart, s1 = ta.selectionEnd; ta.value = ta.value.slice(0, s0) + full + ta.value.slice(s1);
+          ta.selectionStart = ta.selectionEnd = s0 + full.length;
+        }
+      }
+    } catch (x) {}
+    setTimeout(parse, 60);
+  });
   var busy = false, procs = [], watchers = [];
   function track(p) { if (p && p.kill) procs.push(p); return p; }
   function resetAll() {
@@ -207,7 +222,7 @@
     $('fSrc').value = agency ? '' : P.cleanHandle(d.source);
     $('fIcon').value = P.SOURCE_ICONS.indexOf(d.sourceIcon || P.platformOf(d.links[0] || ''));
     state.links = d.clips.map(function (c) {
-      var o = { url: c.url || c.file, ranges: c.ranges || [], whole: !!c.whole, note: [c.note, c.tcWarn, c.source ? 'المصدر: ' + c.source : c.srcOff ? 'المصدر: Disable (البريف ماداهوش مصدر)' : ''].filter(Boolean).join(' · '), source: c.source || '', srcOff: !!c.srcOff, mediaOrder: c.mediaOrder || '', status: c.url && P.isManualLink(c.url) ? 'manual' : '', files: [] };
+      var o = { url: c.url || c.file, ranges: c.ranges || [], whole: !!c.whole, note: [c.note, c.tcWarn, c.location ? 'الموقع: ' + c.location : '', c.source ? 'المصدر: ' + c.source : c.srcOff ? 'المصدر: Disable (البريف ماداهوش مصدر)' : ''].filter(Boolean).join(' · '), source: c.source || '', location: c.location || '', srcOff: !!c.srcOff, mediaOrder: c.mediaOrder || '', status: c.url && P.isManualLink(c.url) ? 'manual' : '', files: [] };
       if (c.file) { var lf = localPath(c.file); o.local = true; if (lf) { o.files = [lf]; o.status = 'ok'; o.msg = 'من الجهاز'; } else { o.status = 'manual'; o.note = [o.note, 'الملف «' + AJBase(c.file) + '» مش لاقيه، اختاره من «إضافة ملفات»'].filter(Boolean).join(' · '); } }
       return o;
     });
@@ -221,13 +236,14 @@
     pickMode(); rebuildCaps();
     clearLog();
     var chips = [];
-    chips.push(d.links.length ? ['ok', 'link', d.links.length + (d.links.length > 1 ? ' روابط' : ' رابط')] : ['warn', 'triangle-alert', 'مفيش روابط']);
+    chips.push(d.links.length ? ['ok', 'link', d.links.length + (d.links.length > 1 ? ' روابط' : ' رابط')] : ['warn', 'triangle-alert', /^\s*(?:[^\n\t]*\t)?\s*(?:ال)?(?:فيديو|مقطع)\s*[0-9٠-٩]/m.test(raw) ? 'اللينكات مستخبية ورا «فيديو 1»: انسخ من الدوك نفسه' : 'مفيش روابط']);
     if (!d.temp) chips.push(['warn', 'triangle-alert', 'مفيش عنوان مؤقت']);
     if (state.mode === 'quote') chips.push(['ok', 'type', 'فيديو اقتباس']);
     else if (!d.fixed) chips.push(['', 'layers', 'المثبت = المؤقت']);
     if (!d.date) chips.push(state.mode === 'quote' && d.location ? ['', 'map-pin', 'الموقع مكان التاريخ'] : ['warn', 'calendar', 'التاريخ: Disable']);
     if (!d.source || agency) chips.push(['warn', 'at-sign', agency ? 'المصدر وكالة: Disable' : 'المصدر: Disable']);
     if (d.clips.some(function (c) { return c.source; })) chips.push(['ok', 'at-sign', 'مصدر لكل رابط']);
+    if (d.clips.some(function (c) { return c.location; })) chips.push(['ok', 'map-pin', 'موقع لكل رابط']);
     var guess = state.subs.filter(function (x) { return x.guess; });
     if (guess.length) chips.push(['warn', 'triangle-alert', 'متحدث من غير تايم كود']);
     var snd = (d.notes || '').split('\n').filter(function (l) { return /موسيق|مزيكا|(خفض|وطي|اكتم|كتم).{0,12}صوت/.test(l); })[0];
@@ -849,6 +865,9 @@
         if (x.ok && !x.skipped) record({ kind: 'referral', type: ref.type, pos: ref.pos, item: ref.item, mogrt: ref.mogrt, seq: seqId, t: Date.now() });
       });
     });
+    if (X.wantsVoiceSrc && X.wantsVoiceSrc(d)) chain = chain.then(function () {
+      return H.call('ajVoiceSrc', { seqId: seqId, mogrt: cfg.voiceSrc || '', start: X.VOICE_AT }).then(function (x) { (x.log || []).forEach(function (l) { log(l); }); if (x.missing) status('موجرت «الصوت من المصدر» مش موجود، حطه بإيدك', 'warn'); });
+    });
     if (X.wantsWarning && X.wantsWarning(d)) chain = chain.then(function () {
       var wf = cfg.warning || '';
       if (!window.AJPlat.exists(wf)) { log('⚠️ موجرت التحذير مش متحدد، اختاره من الإعدادات'); return; }
@@ -947,7 +966,11 @@
       if (!l.source || !l.files) return; var h = P.isAgency(l.source, cfg.agencies) ? '' : P.cleanHandle(l.source), ic = P.SOURCE_ICONS.indexOf(P.platformOf(l.url));
       l.files.forEach(function (f) { if (files.indexOf(f) > -1) { srcSplit = srcSplit || {}; srcSplit[f] = { handle: h, iconIndex: ic, icon: P.SOURCE_ICONS[ic] }; } });
     });
-    return H.call('ajPlace', { files: files, ranges: rmap, replace: replace, useInOut: scope() === 'inout', extend: $('optExtend').checked, cfg: hostCfg(), binName: 'Raw Downloads', srcSplit: srcSplit })
+    var locSplit = null, loc0 = (state.doc && state.doc.location) || '', locNow = trim($('fLoc').value);
+    if (state.mode !== 'quote' && state.links.some(function (l) { return l.location && l.location !== loc0; })) state.links.forEach(function (l) {
+      (l.files || []).forEach(function (f) { if (files.indexOf(f) > -1) { locSplit = locSplit || {}; locSplit[f] = !l.location || l.location === loc0 ? locNow : l.location; } });
+    });
+    return H.call('ajPlace', { locSplit: locSplit, files: files, ranges: rmap, replace: replace, useInOut: scope() === 'inout', extend: $('optExtend').checked, cfg: hostCfg(), binName: 'Raw Downloads', srcSplit: srcSplit })
       .then(function (r) {
         (r.log || []).forEach(function (l) { log(l); });
         status(r.ok ? 'الفيديوهات على V1' : 'حصل خطأ في الرص', r.ok ? 'ok' : 'err');

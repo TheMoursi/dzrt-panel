@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.5 */
+/* DZRT - AJA 1.0.6 */
 var AJ = AJ || {};
 AJ.str = function (v) {
   if (typeof JSON !== 'undefined' && JSON.stringify) return JSON.stringify(v);
@@ -184,7 +184,7 @@ function ajApply(enc) {
       var cnt = AJ.find(ps, 'number', ['عدد الأسطر', 'عدد الاسطر']);
       if (cnt) cnt.p.setValue(lines.length - 1 + base, true);
       else log.push('⚠️ ' + clip.name + ': مش لاقي "عدد الأسطر"');
-      if (isFixed) {
+      if (isFixed && location !== null) {
         var locP = null;
         for (var t = 0; t < texts.length; t++) {
           var isLine = false;
@@ -211,7 +211,11 @@ function ajApply(enc) {
     if (a.temp && tempClip) { tempClip.disabled = false; setLines(tempClip, a.temp.lines, false, '', Math.round(60 * (a.temp.ratio || 1))); if (a.temp.ratio) log.push('🔡 العنوان المؤقت طويل: خطه اتصغّر من 60 لـ ' + Math.round(60 * a.temp.ratio) + ' عشان يدخل الصندوق كامل'); }
     else if (a.temp) log.push('⚠️ مش لاقي موجرت العنوان المؤقت');
     else if (tempClip && a.disableEmptyTitle) { tempClip.disabled = true; log.push('⛔ ' + tempClip.name + ': اتعمله Disable (مفيش عنوان)'); }
-    if (a.fixed && fixedClip) setLines(fixedClip, a.fixed.lines, true, a.fixed.location);
+    if (a.fixed && fixedClip) {
+      setLines(fixedClip, a.fixed.lines, true, a.fixed.location);
+      var restT2 = AJ.byName(seq, R, /Title\s*2/i), endT2 = fixedClip.end.seconds;
+      for (var rt = 0; rt < restT2.length; rt++) if (restT2[rt].name === fixedClip.name && Math.abs(restT2[rt].start.seconds - endT2) < 0.02) { setLines(restT2[rt], a.fixed.lines, true, null); endT2 = restT2[rt].end.seconds; }
+    }
     else if (a.fixed) log.push('⚠️ مش لاقي موجرت العنوان المثبت');
     var nm = a.mode === 'quote' ? AJ.byName(seq, R, /AJ\s*-\s*Name/i) : [];
     for (var ni = 0; ni < nm.length; ni++) {
@@ -405,6 +409,34 @@ AJ.splitSource = function (seq, R, segs, list, base, log) {
   }
   if (done.length) log.push('✅ المصدر لكل لينك: ' + done.join(' | '));
 };
+AJ.splitLocation = function (seq, R, segs, list, log) {
+  var T2 = /Title\s*2/i, src = AJ.byName(seq, R, T2)[0], ti = -1, t, k, cuts = [];
+  if (!src || !segs.length) return;
+  for (t = 0; t < seq.videoTracks.numTracks && ti < 0; t++) { var cl = AJ.clips(seq.videoTracks[t]); for (var i = 0; i < cl.length; i++) if (cl[i].nodeId === src.nodeId) { ti = t; break; } }
+  if (ti < 0) return;
+  for (k = 1; k < segs.length; k++) if (list[segs[k].file] !== list[segs[k - 1].file]) cuts.push(segs[k].start);
+  if (!cuts.length) return;
+  var fps = Math.round(1 / seq.getSettings().videoFrameRate.seconds), s0 = src.start.seconds, e0 = src.end.seconds;
+  function tc(x) { var f = Math.round(x * fps), h = Math.floor(f / (3600 * fps)), m = Math.floor(f / (60 * fps)) % 60, sc = Math.floor(f / fps) % 60, fr = f % fps; function z(n) { return (n < 10 ? '0' : '') + n; } return z(h) + ':' + z(m) + ':' + z(sc) + ':' + z(fr); }
+  try { app.enableQE(); var qt = qe.project.getActiveSequence().getVideoTrackAt(ti); for (var c = 0; c < cuts.length; c++) if (cuts[c] > s0 + 0.05 && cuts[c] < e0 - 0.05) qt.razor(tc(cuts[c])); }
+  catch (e) { log.push('⚠️ مقدرتش أقسم الموقع: ' + e); return; }
+  var parts = AJ.inRange(AJ.clips(seq.videoTracks[ti]), R), done = [];
+  for (var j = 0; j < parts.length; j++) {
+    if (!T2.test(String(parts[j].name)) || parts[j].start.seconds < s0 - 0.05 || parts[j].end.seconds > e0 + 0.05) continue;
+    var at = parts[j].start.seconds + 0.02, loc;
+    loc = undefined; for (var q = 0; q < segs.length; q++) if (at >= segs[q].start - 0.03 && at < segs[q].end) loc = list[segs[q].file];
+    if (loc === undefined) continue;
+    var ps = AJ.params(parts[j]); if (!ps) continue;
+    var tx = AJ.ofKind(ps, 'text'), lp = null, chk = AJ.find(ps, 'check', ['الموقع', 'اللوكيشن']), ln = [AJ.find(ps, 'text', ['سطر 1', 'سطر1']), AJ.find(ps, 'text', ['سطر 2', 'سطر2']), AJ.find(ps, 'text', ['سطر 3', 'سطر3'])];
+    if (!ln[0]) ln = tx.slice(tx.length - 3);
+    for (t = 0; t < tx.length && !lp; t++) if (tx[t] !== ln[0] && tx[t] !== ln[1] && tx[t] !== ln[2]) lp = tx[t];
+    if (loc && lp) AJ.setText(lp, loc);
+    if (chk) chk.p.setValue(!!loc, true);
+    if (loc && !lp) { log.push('⚠️ مش لاقي خانة الموقع'); continue; }
+    done.push(parts[j].start.seconds.toFixed(1) + 's ' + (loc || 'من غير موقع'));
+  }
+  if (done.length) log.push('✅ الموقع لكل فيديو: ' + done.join(' | '));
+};
 AJ.trimTail = function (seq, foot, log) {
   var cut = 0, rem = 0, fx = 0, fail = 0, groups = [[seq.videoTracks, 1], [seq.audioTracks, 0]];
   for (var g = 0; g < 2; g++) for (var t = groups[g][1]; t < groups[g][0].numTracks; t++) {
@@ -585,6 +617,25 @@ function ajReferral(enc) {
     log.push('📺 الإحالة: ' + (a.label || '') + ' عند ' + st + 's على V' + (vi + 1) + ' (الصوت A' + (ai + 1) + ')');
     return AJ.str({ ok: true, log: log, v: vi + 1, a: ai + 1 });
   } catch (e) { log.push('❌ الإحالة: ' + String(e.message || e)); return AJ.str({ ok: false, log: log, error: String(e.message || e) }); }
+}
+AJ.voiceMogrt = function () { try { var f = new File(app.project.path).parent.parent.fsName + '/GRAPHIC/AJNOW_voice Source.mogrt'; return f; } catch (e) { return ''; } };
+function ajVoiceSrc(enc) {
+  var log = [];
+  try {
+    var a = AJ.arg(enc), seq = AJ.seq(), st = a.start >= 0 ? +a.start : 2.2, en = AJ.footEnd(seq), file = a.mogrt || AJ.voiceMogrt();
+    if (a.seqId && seq.sequenceID !== a.seqId) throw new Error('السيكونس المفتوحة اتغيرت');
+    if (AJ.byName(seq, { a: 0, b: 1e9 }, /voice Source/i).length) { log.push('ℹ️ «الصوت من المصدر» موجود في السيكونس'); return AJ.str({ ok: true, log: log, skipped: true }); }
+    if (!file || !new File(file).exists) { log.push('⚠️ موجرت «الصوت من المصدر» مش موجود: ' + file + ' (حطه بإيدك من GRAPHIC)'); return AJ.str({ ok: false, log: log, missing: true }); }
+    if (en < st + 0.5) { log.push('⚠️ الفيديو أقصر من إن «الصوت من المصدر» يدخل عند ' + st + 's'); return AJ.str({ ok: true, log: log, skipped: true }); }
+    var vi = -1;
+    for (var t = seq.videoTracks.numTracks - 1; t >= 1; t--) { if (AJ.freeAt(seq.videoTracks[t], st, en)) { vi = t; break; } }
+    if (vi < 0) throw new Error('مفيش تراك فيديو فاضي لـ «الصوت من المصدر»');
+    var c = seq.importMGT(AJ.native(file), AJ.secs(st).ticks, vi, Math.max(0, seq.audioTracks.numTracks - 1));
+    if (!c) throw new Error('بريمير محطش الموجرت');
+    if (c.end.seconds > en + 0.01 || c.end.seconds < en - 0.01) c.end = AJ.secs(en);
+    log.push('🔊 «الصوت من المصدر» على V' + (vi + 1) + ' من ' + st.toFixed(2) + ' لـ ' + en.toFixed(2) + 'ث، ومن غير مزيكا');
+    return AJ.str({ ok: true, log: log, v: vi + 1, start: st, end: en });
+  } catch (e) { log.push('❌ «الصوت من المصدر»: ' + String(e.message || e)); return AJ.str({ ok: false, log: log, error: String(e.message || e) }); }
 }
 function ajWarning(enc) {
   var log = [];
@@ -809,6 +860,7 @@ function ajPlace(enc) {
     if (R.inout) { try { seq.setOutPoint(newEnd); log.push('✅ الـ Out اتنقل لآخر الفوتاج'); } catch (e) {} }
     if (a.extend && newEnd > t0 && !noVideo) AJ.fitGraphics(seq, R, newEnd, log);
     if (a.srcSplit && !noVideo) AJ.splitSource(seq, R, segs, a.srcSplit, (cfg && cfg.dropdownBase) || 0, log);
+    if (a.locSplit && !noVideo) AJ.splitLocation(seq, R, segs, a.locSplit, log);
     if (!R.inout && !noVideo && a.extend) { var fe = AJ.footEnd(seq); if (fe > 0 && Number(seq.end) / 254016000000 > fe + 0.02) AJ.trimTail(seq, fe, log); }
     return AJ.str({ ok: !noVideo, log: log, end: newEnd, start: t0 });
   } catch (e) {

@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.5 */
+/* DZRT - AJA 1.0.6 */
 (function (root) {
   'use strict';
   var P = root.AJParser || (typeof require !== 'undefined' ? require('./parser.js') : null);
@@ -37,6 +37,8 @@
   function warnPlan(dur) { var d = +dur > 0 ? +dur : 4; return { warn: [0, d], title1: Math.max(0, Math.round((d - WARN_LEAD) * 100) / 100) }; }
   var SOUND = /(?:خلي|سيب|ابقاء|الابقاء علي|الحفاظ علي|مع|خلو)\s+(?:ال)?صوت(?:\s+(?:ال)?(?:طالع|عالي|واضح|طبيعي|اصلي|شغال|زي ما هو|الاصلي))?|(?:ال)?صوت\s+(?:ال)?(?:طالع|عالي|واضح)/;
   function wantsSound(d) { var n = notesOf(d); return !wantsMute(d) && SOUND.test(n); }
+  var VOICE_SRC = /(?:ال)?صوت\s+(?:من\s+)?(?:ال)?مصدر|(?:ال)?صوت\s+(?:ال)?اصلي\s+(?:من\s+)?(?:ال)?مصدر/, VOICE_AT = 2.2;
+  function wantsVoiceSrc(d) { return !wantsMute(d) && VOICE_SRC.test(notesOf(d)); }
   function musicDecision(d, mode, setting) {
     var n = notesOf(d), spk = (d.speakers && d.speakers.length ? d.speakers : d.name ? [{ name: d.name, title: d.nameTitle }] : []);
     if (setting === 'off') return { on: false, why: 'المزيكا مقفولة من الإعدادات' };
@@ -183,7 +185,7 @@
     flush();
     return out;
   }
-  var api = { referralWithName: referralWithName, mergeCovers: mergeCovers, TYPES: TYPES, storyType: storyType, musicDecision: musicDecision, wantsMute: wantsMute, wantsSound: wantsSound, pickTrack: pickTrack, musicDb: musicDb, levelValue: levelValue, pickReferral: pickReferral, placeItem: placeItem, TYPES_REF: TYPES_REF, actionLow: actionLow, wantsWarning: wantsWarning, warnPlan: warnPlan, menuIndex: menuIndex, REF: REF, vband: vband, skyline: skyline, topOk: topOk, ZOOM: ZOOM };
+  var api = { referralWithName: referralWithName, mergeCovers: mergeCovers, TYPES: TYPES, storyType: storyType, musicDecision: musicDecision, wantsMute: wantsMute, wantsSound: wantsSound, wantsVoiceSrc: wantsVoiceSrc, VOICE_AT: VOICE_AT, pickTrack: pickTrack, musicDb: musicDb, levelValue: levelValue, pickReferral: pickReferral, placeItem: placeItem, TYPES_REF: TYPES_REF, actionLow: actionLow, wantsWarning: wantsWarning, warnPlan: warnPlan, menuIndex: menuIndex, REF: REF, vband: vband, skyline: skyline, topOk: topOk, ZOOM: ZOOM };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.AJExtras = api;
 })(typeof window !== 'undefined' ? window : this);

@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.5 */
+/* DZRT - AJA 1.0.6 */
 (function (root) {
   'use strict';
   var W = { face: 2, people: 1.2, fire: 4, obj: 1.3, att: 1, motion: 1.5 }, ZOOMS = [1, 1.15, 1.3, 1.5];
@@ -23,12 +23,21 @@
     var each = W.motion / on.length;
     return on.map(function (i) { return { x: (i % m.gw) * cw, y: Math.floor(i / m.gw) * ch, w: cw, h: ch, m: each, k: 'motion' }; });
   }
+  var GROUP = 0.5, ZPEN = 0.04, SMALL = 0.6;
+  function group(ev, d) {
+    var b = ev.filter(function (e) { return e.k !== 'motion'; }); if (!b.length) return null;
+    var x0 = Math.max(0, Math.min.apply(null, b.map(function (e) { return e.x; }))), y0 = Math.max(0, Math.min.apply(null, b.map(function (e) { return e.y; })));
+    var x1 = Math.min(d.w, Math.max.apply(null, b.map(function (e) { return e.x + e.w; }))), y1 = Math.min(d.h, Math.max.apply(null, b.map(function (e) { return e.y + e.h; })));
+    return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+  }
   function overlap(b, x0, y0, x1, y1) { var w = Math.max(0, Math.min(b.x + b.w, x1) - Math.max(b.x, x0)), h = Math.max(0, Math.min(b.y + b.h, y1) - Math.max(b.y, y0)); return w * h / Math.max(1, b.w * b.h); }
   function zoneOf(lines, logo) { return { l: 110, r: 970, t: 430, b: 1380 - lines * 126 - (lines - 1) * 14 - 20 - (logo ? 150 : 0), bars: 1400 }; }
   function pick(d, motion, pl, lines, logo, zooms) {
     var ev = evidence(d, motion), M = ev.reduce(function (a, e) { return a + e.m; }, 0); if (M < 0.5) return null;
-    var Z = zoneOf(lines || 3, logo), best = null, base = pl.s || 1;
-    (zooms || ZOOMS).forEach(function (z) {
+    var Z = zoneOf(lines || 3, logo), best = null, base = pl.s || 1, G = group(ev, d);
+    var Zs = (zooms || ZOOMS).filter(function (z) { return zooms || z <= 1.15 + 1e-9 || (G && G.w < SMALL * d.w); });
+    if (G && !zooms) ev = ev.concat([{ x: G.x, y: G.y, w: G.w, h: G.h, m: M * GROUP, k: 'group' }]);
+    Zs.forEach(function (z) {
       var s = base * z, iw = d.w * s, ih = d.h * s, xs = [], ys = [], x, y;
       if (iw < 1080 - 0.5 || ih < 1920 - 0.5) return;
       for (x = 0; x >= 1080 - iw; x -= 20) xs.push(x); if (xs[xs.length - 1] > 1080 - iw) xs.push(1080 - iw);
@@ -39,7 +48,7 @@
           var e = ev[i], zin = overlap(e, c(Z.l), r(Z.t), c(Z.r), r(Z.b)), bar = overlap(e, c(0), r(Z.b), c(1080), r(Z.bars)), vis = overlap(e, c(0), r(0), c(1080), r(1920));
           sc += e.m * (zin - 0.7 * bar - 0.5 * (1 - vis));
         }
-        sc = sc / M + 0.06 * (z - 1) / 0.5 - 0.02 * Math.abs(x - (1080 - iw) / 2) / 1080 - 0.02 * Math.abs(y - (1920 - ih) / 2) / 1920;
+        sc = sc / M + (G && G.w < SMALL * d.w ? 0.06 : -ZPEN) * (z - 1) / 0.5 - 0.02 * Math.abs(x - (1080 - iw) / 2) / 1080 - 0.02 * Math.abs(y - (1920 - ih) / 2) / 1920;
         if (!best || sc > best.score + 1e-9) best = { score: sc, pose: { w: pl.w, h: pl.h, s: s, x: Math.round(x), y: Math.round(y) } };
       }); });
     });

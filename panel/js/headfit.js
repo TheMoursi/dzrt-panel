@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.5 */
+/* DZRT - AJA 1.0.6 */
 (function (root) {
   'use strict';
   var isNode = typeof window === 'undefined' && typeof module !== 'undefined' && module.exports;
