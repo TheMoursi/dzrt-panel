@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.6 */
+/* DZRT - AJA 1.0.7 */
 (function (root) {
   'use strict';
   var AUDIO = /\.(wav|mp3|m4a|aac|aif|aiff)$/i;

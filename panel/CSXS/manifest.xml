@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="7.0" ExtensionBundleId="com.dzrt.panel" ExtensionBundleVersion="1.0.6" ExtensionBundleName="DZRT - AJA"
+<ExtensionManifest Version="7.0" ExtensionBundleId="com.dzrt.panel" ExtensionBundleVersion="1.0.7" ExtensionBundleName="DZRT - AJA"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <Author><![CDATA[DZRT - AJA]]></Author>
   <Legal><![CDATA[© 2026 DZRT - AJA. All rights reserved. No redistribution or modification without permission.]]></Legal>
   <ExtensionList>
-    <Extension Id="com.dzrt.panel.panel" Version="1.0.6"/>
+    <Extension Id="com.dzrt.panel.panel" Version="1.0.7"/>
   </ExtensionList>
   <ExecutionEnvironment>
     <HostList>

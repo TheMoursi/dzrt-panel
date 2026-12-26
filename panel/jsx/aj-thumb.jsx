@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.6 */
+/* DZRT - AJA 1.0.7 */
 var AT = {};
 AT.psWork = function (enc) {
   var a = eval('(' + decodeURIComponent(enc) + ')'), res = { ok: false, error: '' }, keep = app.documents.length ? app.activeDocument : null, u = app.preferences.rulerUnits, dlg = app.displayDialogs, d = null, pic = null, step = 'open', sq = null;

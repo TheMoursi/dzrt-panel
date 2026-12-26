@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.6 */
+/* DZRT - AJA 1.0.7 */
 (function () {
   'use strict';
   var req = (window.cep_node && window.cep_node.require) || (typeof require !== 'undefined' ? require : null);

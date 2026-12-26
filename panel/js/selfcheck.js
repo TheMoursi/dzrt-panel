@@ -1,4 +1,4 @@
-/* DZRT - AJA 1.0.6 */
+/* DZRT - AJA 1.0.7 */
 (function (root) {
   'use strict';
   var P = typeof window === 'undefined' ? require('./parser.js') : root.AJParser;
